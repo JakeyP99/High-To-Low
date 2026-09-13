@@ -118,7 +118,7 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
             player.setClassChoice(null); // Clear any previous class choice when selecting
             if (!Game.getInstance().isPlayCards() && Game.getInstance().getGameMode() == Game.GameMode.CLASSIC) {
                 chooseClass(position);
-            } else if (Game.getInstance().getGameMode() == Game.GameMode.CLASS_HUNT) {
+            } else if (Game.getInstance().getGameMode() == Game.GameMode.CLASS_HUNT || Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
                 player.setClassChoice(CharacterClassDescriptions.NO_CLASS);
             }
         } else {

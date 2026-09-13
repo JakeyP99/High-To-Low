@@ -1,4 +1,7 @@
-- [ ] Add `WindowManager` import to `PlayerChoice.java`
-- [ ] Update `showEditNameDialog` in `PlayerChoice.java` to fix keyboard visibility
-- [ ] Update `showNameInputDialog` in `PlayerChoice.java` to fix keyboard visibility
-- [ ] Verify changes in `PlayerChoice.java`
+- [x] Add `QUIZ_RUN` to `GameMode` enum in `Game.java`
+- [x] Add entry to `home_screen_choose_mode.xml`
+- [x] Bind Quiz Run option in `HomeScreen.java`
+- [x] Handle automated assignment in `PlayerChoice.java`
+- [x] Implement gameplay logic rules in `MainActivityGame.java`
+- [x] Hide active abilities button in `ActiveAbilities.java`
+- [x] Update quiz finalization messages in `WildCardQuiz.java`

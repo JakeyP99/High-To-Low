@@ -26,6 +26,7 @@ import android.widget.TextView;
 
 import com.mydomain.countingdowngame.R;
 import com.mydomain.countingdowngame.game.Game;
+import com.mydomain.countingdowngame.mainActivity.MainActivityDialog;
 import com.mydomain.countingdowngame.mainActivity.MainActivityGame;
 import com.mydomain.countingdowngame.player.Player;
 import com.mydomain.countingdowngame.utils.ButtonUtilsActivity;
@@ -80,28 +81,7 @@ public class PassiveAbilities extends ButtonUtilsActivity {
             return;
         }
 
-        SpannableStringBuilder combined = new SpannableStringBuilder();
-        for (int i = 0; i < pendingPassiveMessages.size(); i++) {
-            PassiveMessage pm = pendingPassiveMessages.get(i);
-            String title = pm.className + "'s Passive:\n";
-            int startTitle = combined.length();
-            combined.append(title);
-            int endTitle = combined.length();
-
-            combined.setSpan(new AbsoluteSizeSpan(25, true), startTitle, endTitle, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            combined.setSpan(new StyleSpan(Typeface.BOLD), startTitle, endTitle, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-            int startMsg = combined.length();
-            combined.append(pm.message);
-            int endMsg = combined.length();
-            combined.setSpan(new AbsoluteSizeSpan(20, true), startMsg, endMsg, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-            if (i < pendingPassiveMessages.size() - 1) {
-                combined.append("\n\n--------------------\n\n");
-            }
-        }
-
-        activity.mainActivityDialog.showCombinedPassivesDialog(combined, () -> {
+        activity.mainActivityDialog.showNotificationStackDialog(pendingPassiveMessages, () -> {
             pendingPassiveMessages.clear();
             runPendingActions(onDone);
         });
@@ -427,13 +407,28 @@ public class PassiveAbilities extends ButtonUtilsActivity {
         gamblerBet = "";
     }
 
-    private static class PassiveMessage {
+    private static class PassiveMessage implements MainActivityDialog.NotificationProvider {
         String className;
         String message;
 
         PassiveMessage(String className, String message) {
             this.className = className;
             this.message = message;
+        }
+
+        @Override
+        public String getTitle() {
+            return className + "'s Passive";
+        }
+
+        @Override
+        public String getMessage() {
+            return message;
+        }
+
+        @Override
+        public String getClassName() {
+            return className;
         }
     }
 }

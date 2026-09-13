@@ -207,9 +207,17 @@ public class WildCardQuiz {
         boolean isMagician = QUIZ_MAGICIAN.equals(player.getClassChoice());
         String msg;
         if (correct) {
-            msg = player.getName() + " that's right! " + (isMagician ? "\n\n  Quiz Magician's Passive: Give out 2 drinks to everyone." : "\n\n Give out a drink.");
+            if (Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
+                msg = player.getName() + " that's right! Your turn is skipped.";
+            } else {
+                msg = player.getName() + " that's right! " + (isMagician ? "\n\n  Quiz Magician's Passive: Give out 2 drinks to everyone." : "\n\n Give out a drink.");
+            }
         } else {
-            msg = player.getName() + " big ooooff! Take a drink.";
+            if (Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
+                msg = player.getName() + " incorrect! You must now roll the number.";
+            } else {
+                msg = player.getName() + " big ooooff! Take a drink.";
+            }
         }
         ui.text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 25);
         ui.text.setText(msg);

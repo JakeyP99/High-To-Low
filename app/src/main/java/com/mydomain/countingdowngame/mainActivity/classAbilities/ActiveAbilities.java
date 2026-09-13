@@ -1135,7 +1135,7 @@ public class ActiveAbilities extends ButtonUtilsActivity {
 
     public static void updateClassAbilityButton(Player currentPlayer) {
         View btnClassAbility = activity.findViewById(R.id.btnClassAbility);
-        if (MainActivityGame.soldierActiveTurns > 0) {
+        if (MainActivityGame.soldierActiveTurns > 0 || Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
             btnClassAbility.setVisibility(View.INVISIBLE);
             return;
         }

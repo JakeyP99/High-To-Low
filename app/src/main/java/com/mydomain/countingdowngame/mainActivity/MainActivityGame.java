@@ -68,6 +68,7 @@ public class MainActivityGame extends SharedMainActivity {
     private static TextView numberCounterText;
     private static int turnCounter = 0;
     private static int catastropheTurnCounter = 0;
+    private static boolean isGenerateButtonUnlocked = false;
 
     //-----------------------------------------------------Maps and Sets---------------------------------------------------//
     public WildCardProperties selectedWildCard;
@@ -126,6 +127,7 @@ public class MainActivityGame extends SharedMainActivity {
         turnCounter = 0;
         catastropheTurnCounter = 0;
         catastropheLimit = 0;
+        isGenerateButtonUnlocked = false;
         catastrophesEnabled = true;
         passivesEnabled = true;
         PassiveAbilities.resetStaticState();
@@ -315,6 +317,7 @@ public class MainActivityGame extends SharedMainActivity {
 
 
         if (!isPowerUp) {
+            isGenerateButtonUnlocked = false;
             activePlayer.decrementCooldowns();
             activePlayer.setUsedActiveAbility(false);
             characterPassiveClassAffects();
@@ -329,6 +332,7 @@ public class MainActivityGame extends SharedMainActivity {
 
         logPlayerInformation(activePlayer);
 
+        enableButtons();
         btnUtils.setButton(btnGenerate, this::handleGenerateClick);
     }
 
@@ -463,9 +467,21 @@ public class MainActivityGame extends SharedMainActivity {
         // Reset to normal state if not consumed
         btnWild.setEnabled(true);
         btnWild.setAlpha(1.0f);
-        labelWild.setText("Wild Cards");
-        textWildCountView.setText(String.valueOf(currentPlayer.getWildCardAmount()));
-        textWildCountView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+
+        if (Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
+            labelWild.setText("Quiz Question");
+        } else {
+            labelWild.setText("Wild Cards");
+        }
+
+        if (Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
+            textWildCountView.setVisibility(View.GONE);
+        } else {
+            textWildCountView.setVisibility(View.VISIBLE);
+            textWildCountView.setText(String.valueOf(currentPlayer.getWildCardAmount()));
+            textWildCountView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        }
+
         iconWild.setImageResource(R.drawable.playingcards);
 
         if (currentPlayer.getJustUsedWildCard()) {
@@ -475,6 +491,10 @@ public class MainActivityGame extends SharedMainActivity {
 
         if (soldierActiveTurns > 0) {
             btnWild.setVisibility(View.INVISIBLE);
+        }
+
+        if (Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN && isGenerateButtonUnlocked) {
+            btnWild.setVisibility(View.GONE);
         }
     }
 
@@ -519,7 +539,11 @@ public class MainActivityGame extends SharedMainActivity {
     //-----------------------------------------------------Update Drink Number Counter---------------------------------------------------//
 
     private void updateWildCardVisibility(Player currentPlayer) {
-        btnWild.setVisibility(currentPlayer.getWildCardAmount() > 0 ? View.VISIBLE : View.INVISIBLE);
+        if (Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
+            btnWild.setVisibility(isGenerateButtonUnlocked ? View.GONE : View.VISIBLE);
+        } else {
+            btnWild.setVisibility(currentPlayer.getWildCardAmount() > 0 ? View.VISIBLE : View.INVISIBLE);
+        }
     }
 
     public void updateDrinkNumberCounter(int drinkNumberCounterInput, boolean activatedByAbility) {
@@ -581,11 +605,23 @@ public class MainActivityGame extends SharedMainActivity {
 
     public void enableButtons() {
         btnGenerate.setEnabled(true);
+        btnGenerate.setAlpha(1.0f);
+        btnWild.setEnabled(true);
+        btnWild.setAlpha(1.0f);
+
         playerImage.setEnabled(true);
         infoGif.setEnabled(true);
         imageButtonExit.setEnabled(true);
         findViewById(R.id.powerup_left).setEnabled(true);
         findViewById(R.id.powerup_right).setEnabled(true);
+
+        if (Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
+            btnGenerate.setEnabled(isGenerateButtonUnlocked);
+            btnGenerate.setAlpha(isGenerateButtonUnlocked ? 1.0f : 0.3f);
+            btnWild.setVisibility(isGenerateButtonUnlocked ? View.GONE : View.VISIBLE);
+            btnWild.setEnabled(!isGenerateButtonUnlocked);
+            btnWild.setAlpha(!isGenerateButtonUnlocked ? 1.0f : 0.3f);
+        }
 
         Player currentPlayer = game.getCurrentPlayer();
         if (currentPlayer != null) {
@@ -607,11 +643,14 @@ public class MainActivityGame extends SharedMainActivity {
 
         Player currentPlayer = game.getCurrentPlayer();
 
-        if (!isQuizActiveAbilitySession) {
+        if (!isQuizActiveAbilitySession && Game.getInstance().getGameMode() != Game.GameMode.QUIZ_RUN) {
             btnWild.setVisibility(View.INVISIBLE);
             currentPlayer.useWildCard();
             currentPlayer.incrementUsedWildcards();
             game.setPlayerUsedWildcards(true);
+        } else if (Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
+            btnWild.setEnabled(false);
+            btnWild.setAlpha(0.3f);
         }
 
         Runnable proceedToWildCard = () -> {
@@ -647,6 +686,10 @@ public class MainActivityGame extends SharedMainActivity {
 
     private WildCardProperties[] selectWildCardType(Player currentPlayer, WildCardProperties[] quizWildCards, WildCardProperties[] taskWildCards, WildCardProperties[] truthWildCards) {
         GeneralSettingsLocalStore settings = GeneralSettingsLocalStore.fromContext(this);
+
+        if (Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
+            return quizWildCards.length > 0 ? quizWildCards : null;
+        }
 
         if (QUIZ_MAGICIAN.equals(currentPlayer.getClassChoice()) && isQuizActiveAbilitySession) {
             return quizWildCards.length > 0 ? quizWildCards : null;
@@ -739,6 +782,18 @@ public class MainActivityGame extends SharedMainActivity {
 
     public void wildCardContinue() {
         Player currentPlayer = game.getCurrentPlayer();
+
+        if (Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
+            if (wasQuizCorrect) {
+                currentPlayer.useSkip();
+                resetUIAfterWildCard();
+            } else {
+                isGenerateButtonUnlocked = true;
+                enableButtons();
+                resetUIAfterWildCard();
+            }
+            return;
+        }
 
         if (isQuizActiveAbilitySession) {
             quizActiveQuestionsCount++;

@@ -85,6 +85,7 @@ public class HomeScreen extends playerChoiceComplimentary {
         View btnClassic = dialogView.findViewById(R.id.btn_mode_classic);
         View btnHunt = dialogView.findViewById(R.id.btn_mode_class_hunt);
         View btnCrazy = dialogView.findViewById(R.id.btn_mode_crazy);
+        View btnQuizRun = dialogView.findViewById(R.id.btn_mode_quiz_run);
 
         AlertDialog dialog = builder.setView(dialogView).create();
 
@@ -102,6 +103,12 @@ public class HomeScreen extends playerChoiceComplimentary {
 
         buttonUtils.setButton(btnCrazy, () -> {
             Game.getInstance().setGameMode(Game.GameMode.CRAZY);
+            dialog.dismiss();
+            gotoPlayerChoice();
+        });
+
+        buttonUtils.setButton(btnQuizRun, () -> {
+            Game.getInstance().setGameMode(Game.GameMode.QUIZ_RUN);
             dialog.dismiss();
             gotoPlayerChoice();
         });

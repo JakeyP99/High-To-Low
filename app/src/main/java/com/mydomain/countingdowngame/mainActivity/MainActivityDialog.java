@@ -25,6 +25,7 @@ import com.mydomain.countingdowngame.R;
 import com.mydomain.countingdowngame.playerChoice.createPlayer.CharacterClassDescriptions;
 import com.mydomain.countingdowngame.instructions.InstructionalDialogPageAdapter;
 import com.mydomain.countingdowngame.player.Player;
+import com.mydomain.countingdowngame.playerChoice.playerChoiceComplimentary;
 import com.mydomain.countingdowngame.utils.ButtonUtils;
 import com.tbuonomo.viewpagerdotsindicator.DotsIndicator;
 
@@ -37,6 +38,12 @@ public class MainActivityDialog {
     private final AppCompatActivity activity;
     private final ButtonUtils btnUtils;
     private final List<AlertDialog> dialogQueue = new ArrayList<>();
+
+    public interface NotificationProvider {
+        String getTitle();
+        String getMessage();
+        String getClassName();
+    }
 
     public MainActivityDialog(AppCompatActivity activity, ButtonUtils btnUtils) {
         this.activity = activity;
@@ -92,15 +99,54 @@ public class MainActivityDialog {
         }
     }
 
-    public void showCombinedPassivesDialog(CharSequence content, Runnable onDismiss) {
-        showDialog(
-                "Messages:",
-                content,
-                R.layout.game_combined_passives_dialog,
-                R.id.title_textview,
-                R.id.content_textview,
-                onDismiss
-        );
+    public void showNotificationStackDialog(List<? extends NotificationProvider> notifications, Runnable onDismiss) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
+        LayoutInflater inflater = activity.getLayoutInflater();
+
+        View dialogView = inflater.inflate(R.layout.game_notification_stack_dialog, null);
+        ViewGroup container = dialogView.findViewById(R.id.notification_container);
+        Button dismissBtn = dialogView.findViewById(R.id.btn_dismiss_stack);
+
+        for (NotificationProvider np : notifications) {
+            View itemView = inflater.inflate(R.layout.game_notification_item, container, false);
+            ImageView icon = itemView.findViewById(R.id.notification_icon);
+            TextView title = itemView.findViewById(R.id.notification_title);
+            TextView message = itemView.findViewById(R.id.notification_message);
+
+            title.setText(np.getTitle());
+            message.setText(np.getMessage());
+            icon.setImageResource(playerChoiceComplimentary.getClassIcon(np.getClassName()));
+
+            container.addView(itemView);
+        }
+
+        builder.setView(dialogView);
+        builder.setCancelable(false);
+
+        AlertDialog dialog = builder.create();
+
+        btnUtils.setButton(dismissBtn, () -> {
+            dialog.dismiss();
+        });
+
+        dialog.setOnDismissListener(d -> {
+            dialogQueue.remove(dialog);
+            if (!dialogQueue.isEmpty()) {
+                dialogQueue.get(0).show();
+            }
+            if (onDismiss != null) {
+                onDismiss.run();
+            }
+        });
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+
+        dialogQueue.add(dialog);
+        if (dialogQueue.size() == 1) {
+            dialog.show();
+        }
     }
 
     public void showDialog(String title, CharSequence description, int layoutId,

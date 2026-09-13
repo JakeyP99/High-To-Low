@@ -483,7 +483,7 @@ public class Game {
     }
 
     public enum GameMode {
-        CLASSIC, CLASS_HUNT, CRAZY
+        CLASSIC, CLASS_HUNT, CRAZY, QUIZ_RUN
     }
 
 

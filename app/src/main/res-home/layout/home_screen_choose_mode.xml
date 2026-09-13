@@ -70,7 +70,7 @@
             android:layout_height="wrap_content"
             android:alpha="0.7"
             android:fontFamily="@font/viga"
-            android:text="Everyone picks a class"
+            android:text="Everyone picks a class!"
             android:textColor="@color/bluedark"
             android:textSize="15sp"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -206,6 +206,69 @@
 
         <ImageView
             android:id="@+id/arrowCrazy"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:alpha="0.3"
+            android:src="@drawable/arrow_right"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Mode 4: Quiz Run -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/btn_mode_quiz_run"
+        android:layout_width="match_parent"
+        android:layout_height="85dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/outlineforbutton"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="12dp">
+
+        <ImageView
+            android:id="@+id/iconQuizRun"
+            android:layout_width="45dp"
+            android:layout_height="45dp"
+            android:src="@drawable/question"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/textQuizRun"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="8dp"
+            android:fontFamily="@font/viga"
+            android:text="Quiz Run"
+            android:textColor="@color/bluedark"
+            android:textSize="25sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toTopOf="@id/subQuizRun"
+            app:layout_constraintEnd_toStartOf="@id/arrowQuizRun"
+            app:layout_constraintStart_toEndOf="@id/iconQuizRun"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_chainStyle="packed" />
+
+        <TextView
+            android:id="@+id/subQuizRun"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:alpha="0.7"
+            android:fontFamily="@font/viga"
+            android:text="Game mode for quiz lovers!"
+            android:textColor="@color/bluedark"
+            android:textSize="15sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="@id/textQuizRun"
+            app:layout_constraintStart_toStartOf="@id/textQuizRun"
+            app:layout_constraintTop_toBottomOf="@id/textQuizRun" />
+
+        <ImageView
+            android:id="@+id/arrowQuizRun"
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:alpha="0.3"
