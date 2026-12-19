@@ -31,6 +31,12 @@ public class EndRouletteGame extends ButtonUtilsActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (findPlayerByName(getIntent().getStringExtra("VICTOR_NAME")) == null) {
+            // The app was killed in the background, so the finished game is gone
+            gotoHomeScreen();
+            finish();
+            return;
+        }
         setContentView(R.layout.game_roulette_end_main_activity);
 
         initializeViews();

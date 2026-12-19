@@ -143,6 +143,16 @@ public class MainActivityGame extends SharedMainActivity {
         AudioManager.updateMuteButton(isMuted, muteGif, soundGif);
     }
 
+    @Override
+    protected void onDestroy() {
+        numberGenerator.cancel();
+        super.onDestroy();
+    }
+
+    public boolean isGameClosed() {
+        return isHomeScreenTriggered || isFinishing() || isDestroyed();
+    }
+
     public void displayToastMessage(String message) {
         StyleableToast.makeText(this, message, R.style.newToast).show();
     }
@@ -168,6 +178,7 @@ public class MainActivityGame extends SharedMainActivity {
             public void handleOnBackPressed() {
                 if (doubleBackToExitPressedOnce) {
                     isHomeScreenTriggered = true;
+                    numberGenerator.cancel();
                     game.endGame(MainActivityGame.this);
                     gotoHomeScreen();
                     return;
@@ -657,7 +668,12 @@ public class MainActivityGame extends SharedMainActivity {
 
             WildCardRepository repository = new WildCardRepository(this);
 
-            WildCardProperties[] quizWildCards = Arrays.stream(repository.loadQuizCards()).filter(WildCardProperties::isEnabled).toArray(WildCardProperties[]::new);
+            WildCardProperties[] allQuizCards = repository.loadQuizCards();
+            WildCardProperties[] quizWildCards = Arrays.stream(allQuizCards).filter(WildCardProperties::isEnabled).toArray(WildCardProperties[]::new);
+            // Quiz Run cannot progress without questions, so ignore the quiz setting if it disabled them all
+            if (quizWildCards.length == 0 && Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
+                quizWildCards = allQuizCards;
+            }
             WildCardProperties[] taskWildCards = Arrays.stream(repository.loadTaskCards()).filter(WildCardProperties::isEnabled).toArray(WildCardProperties[]::new);
             WildCardProperties[] truthWildCards = Arrays.stream(repository.loadTruthCards()).filter(WildCardProperties::isEnabled).toArray(WildCardProperties[]::new);
 

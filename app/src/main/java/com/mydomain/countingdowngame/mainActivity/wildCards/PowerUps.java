@@ -160,7 +160,9 @@ public class PowerUps {
             MainActivityGame.updateNumber(prevNum);
 
             // Animate it back "alive" as requested
-            activity.animateTextViewBackAlive(numberText, () -> {
+            final MainActivityGame currentActivity = activity;
+            currentActivity.animateTextViewBackAlive(numberText, () -> {
+                if (currentActivity.isGameClosed()) return;
                 Game.getInstance().nextPlayer(); // Go to next player after saving
                 activity.enableButtons();
                 activity.renderPlayerUI(true);

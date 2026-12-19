@@ -34,7 +34,7 @@ public class EndActivityGame extends ButtonUtilsActivity {
     private static final String TAG = "EndActivityGame";
     private final Game gameInstance = Game.getInstance();
     private final Player currentPlayer = gameInstance.getCurrentPlayer();
-    private final String playerName = currentPlayer.getName();
+    private final String playerName = currentPlayer != null ? currentPlayer.getName() : null;
     private final int drinkNumberCounter = MainActivityGame.drinkNumberCounterInt;
     private GifImageView muteGif, soundGif;
 
@@ -48,13 +48,32 @@ public class EndActivityGame extends ButtonUtilsActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (currentPlayer == null) {
+            // The app was killed in the background, so the finished game is gone
+            gotoHomeScreen();
+            finish();
+            return;
+        }
         setContentView(R.layout.game_end_main_activity);
 
         initializeViews();
         setupAudioManagerForMuteButtons(muteGif, soundGif);
         setupButtonControls();
 
-        // Save end-game stats
+        // Only save on first creation, so a recreated screen doesn't count the game twice
+        if (savedInstanceState == null) {
+            saveEndGameStats();
+        }
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                gotoHomeScreen();
+            }
+        });
+    }
+
+    private void saveEndGameStats() {
         String splitTarget = gameInstance.getSplitTarget();
         if (splitTarget != null && !splitTarget.isEmpty()) {
             int splitAmount = Math.max(drinkNumberCounter / 2, 1);
@@ -68,13 +87,6 @@ public class EndActivityGame extends ButtonUtilsActivity {
         for (Player p : gameInstance.getPlayers()) {
             Statistics.saveGlobalGamesPlayed(this, p.getName());
         }
-
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                gotoHomeScreen();
-            }
-        });
     }
 
     private void initializeViews() {

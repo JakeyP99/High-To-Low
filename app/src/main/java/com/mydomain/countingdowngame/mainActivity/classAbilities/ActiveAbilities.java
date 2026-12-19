@@ -188,6 +188,10 @@ public class ActiveAbilities extends ButtonUtilsActivity {
 
     public static void handleAngryJimClass(Player currentPlayer) {
         Player randomPlayer = game.getRandomPlayerExcludingCurrent();
+        if (randomPlayer == null) {
+            activity.displayToastMessage("There is no one else left to target!");
+            return;
+        }
         game.updateRepeatingTurns(randomPlayer, 1);
         activity.mainActivityDialog.showMainDialog(ANGRY_JIM + "'s Active: \n\n" + randomPlayer.getName() + " must repeat their turn.");
         markAbilityUsed(ANGRY_JIM, currentPlayer);
@@ -646,7 +650,7 @@ public class ActiveAbilities extends ButtonUtilsActivity {
             btnStart.setVisibility(GONE);
             startMiniGame = true;
             CountDownTimer timer = startMemoryTimer(dialog, timerTv, currentPlayer, score);
-            setupMemoryButtons(buttons, sequence, playerSequence, score, isPlayerTurn, statusTv, dialog, currentPlayer);
+            setupMemoryButtons(buttons, sequence, playerSequence, score, isPlayerTurn, statusTv, dialog, currentPlayer, timer);
             startNextRound(sequence, playerSequence, buttons, statusTv, isPlayerTurn);
             timer.start();
         });
@@ -710,7 +714,7 @@ public class ActiveAbilities extends ButtonUtilsActivity {
         activity.mainActivityDialog.showDialog("Witch's Active!", description, R.layout.game_main_dialog, R.id.class_textview, R.id.description_textview, null);
     }
 
-    private static void setupMemoryButtons(View[] buttons, List<Integer> sequence, List<Integer> playerSequence, int[] score, boolean[] playerTurn, TextView status, AlertDialog dialog, Player player) {
+    private static void setupMemoryButtons(View[] buttons, List<Integer> sequence, List<Integer> playerSequence, int[] score, boolean[] playerTurn, TextView status, AlertDialog dialog, Player player, CountDownTimer timer) {
 
         for (int i = 0; i < buttons.length; i++) {
             int index = i;
@@ -724,6 +728,7 @@ public class ActiveAbilities extends ButtonUtilsActivity {
                 boolean correct = sequence.get(playerSequence.size() - 1).equals(index);
 
                 if (!correct) {
+                    timer.cancel(); // Otherwise onFinish applies the result a second time
                     dialog.dismiss();
                     processMemoryResult(player, score[0]);
                     return;
@@ -1116,6 +1121,7 @@ public class ActiveAbilities extends ButtonUtilsActivity {
     public static boolean isAbilityAvailable(Player player, String classChoice) {
         if (CharacterClassDescriptions.NO_CLASS.equals(classChoice)) return false;
         if (player.getClassCooldown(classChoice) > 0) return false;
+        if (ANGRY_JIM.equals(classChoice)) return game.getPlayerAmount() > 1;
         if (ARCHER.equals(classChoice)) return drinkNumberCounterInt >= 2;
         if (SOLDIER.equals(classChoice)) return !isFirstTurn && game.getCurrentNumber() <= 10;
         if (QUIZ_MAGICIAN.equals(classChoice)) return player.getWildCardAmount() >= 1;

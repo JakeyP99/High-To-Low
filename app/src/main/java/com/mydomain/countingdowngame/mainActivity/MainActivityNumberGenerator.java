@@ -44,12 +44,25 @@ public class MainActivityNumberGenerator {
     private final TextView numberCounterText;
     private final RecyclerView rouletteRecyclerView;
     private final Handler shuffleHandler;
+    private ValueAnimator rouletteAnimator;
 
     public MainActivityNumberGenerator(MainActivityGame activity, TextView numberCounterText) {
         this.activity = activity;
         this.numberCounterText = numberCounterText;
         this.rouletteRecyclerView = activity.findViewById(R.id.rouletteRecyclerView);
-        this.shuffleHandler = new Handler();
+        this.shuffleHandler = new Handler(Looper.getMainLooper());
+    }
+
+    /**
+     * Stops any roll in progress so it cannot advance the turn after the game has been left.
+     */
+    public void cancel() {
+        shuffleHandler.removeCallbacksAndMessages(null);
+        if (rouletteAnimator != null) {
+            rouletteAnimator.removeAllListeners(); // cancel() would otherwise trigger onAnimationEnd
+            rouletteAnimator.cancel();
+            rouletteAnimator = null;
+        }
     }
 
     /**
@@ -220,6 +233,7 @@ public class MainActivityNumberGenerator {
             }
         });
 
+        rouletteAnimator = animator;
         animator.start();
     }
 
@@ -240,7 +254,7 @@ public class MainActivityNumberGenerator {
         MainActivityGame.updateNumberColor();
 
         // Delay the logic that shows prompts/effects so the user "lands" on the number first
-        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+        shuffleHandler.postDelayed(() -> {
             applyPassiveAbilities(currentPlayer, targetNumber, previousNumber);
 
             Game.GameMode mode = Game.getInstance().getGameMode();

@@ -93,6 +93,8 @@ public class MainActivityDialog {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         }
 
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+
         dialogQueue.add(dialog);
         if (dialogQueue.size() == 1) {
             dialog.show();
@@ -143,6 +145,8 @@ public class MainActivityDialog {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         }
 
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+
         dialogQueue.add(dialog);
         if (dialogQueue.size() == 1) {
             dialog.show();
@@ -191,6 +195,8 @@ public class MainActivityDialog {
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         }
+
+        if (activity.isFinishing() || activity.isDestroyed()) return;
 
         dialogQueue.add(dialog);
         if (dialogQueue.size() == 1) {

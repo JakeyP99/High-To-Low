@@ -38,7 +38,7 @@
         <activity
             android:name=".mainActivity.MainActivityGame"
             android:screenOrientation="portrait"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|fontScale|density|locale|layoutDirection|keyboard|keyboardHidden|navigation"
             tools:ignore="LockedOrientationActivity" />
 
         <activity
@@ -50,7 +50,7 @@
         <activity
             android:name=".endGame.EndActivityGame"
             android:screenOrientation="portrait"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|fontScale|density|locale|layoutDirection|keyboard|keyboardHidden|navigation"
             tools:ignore="LockedOrientationActivity" />
 
         <activity
@@ -80,13 +80,13 @@
         <activity
             android:name=".mainActivityRoulette.MainActivityRoulette"
             android:screenOrientation="portrait"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|fontScale|density|locale|layoutDirection|keyboard|keyboardHidden|navigation"
             tools:ignore="LockedOrientationActivity" />
 
         <activity
             android:name=".endGame.EndRouletteGame"
             android:screenOrientation="portrait"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|fontScale|density|locale|layoutDirection|keyboard|keyboardHidden|navigation"
             tools:ignore="LockedOrientationActivity" />
 
         <activity
