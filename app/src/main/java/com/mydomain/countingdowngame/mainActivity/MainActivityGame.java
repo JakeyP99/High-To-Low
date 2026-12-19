@@ -319,6 +319,8 @@ public class MainActivityGame extends SharedMainActivity {
 
         Log.d("GAME", "RENDER PLAYER = " + activePlayer.getName());
 
+        if (!isPowerUp) activePlayer.collectWildCardsForTurn();
+
         updatePlayerInfo(activePlayer);
         updateClassAbilityButton(activePlayer);
         updateWildCardVisibilityIfNeeded(activePlayer);

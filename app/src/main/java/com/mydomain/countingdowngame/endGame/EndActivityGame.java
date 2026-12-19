@@ -19,7 +19,6 @@ import com.mydomain.countingdowngame.audio.AudioManager;
 import com.mydomain.countingdowngame.game.Game;
 import com.mydomain.countingdowngame.mainActivity.MainActivityGame;
 import com.mydomain.countingdowngame.player.Player;
-import com.mydomain.countingdowngame.settings.GeneralSettingsLocalStore;
 import com.mydomain.countingdowngame.statistics.Statistics;
 import com.mydomain.countingdowngame.utils.ButtonUtilsActivity;
 import com.tbuonomo.viewpagerdotsindicator.DotsIndicator;
@@ -160,8 +159,7 @@ public class EndActivityGame extends ButtonUtilsActivity {
             possibleStats.add(gameInstance.getPlayerWithMostWildcardsUsed());
         }
 
-        GeneralSettingsLocalStore settings = GeneralSettingsLocalStore.fromContext(this);
-        if (settings.isQuizActivated() && gameInstance.getQuizWasTriggered()) {
+        if (gameInstance.getQuizWasTriggered()) {
             possibleStats.add(gameInstance.getPlayerWithMostQuizCorrectAnswers());
             String mostIncorrectAnswers = gameInstance.getPlayerWithMostQuizIncorrectAnswers();
             if (!mostIncorrectAnswers.isEmpty()) {

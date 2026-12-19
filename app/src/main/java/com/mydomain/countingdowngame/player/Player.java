@@ -24,6 +24,7 @@ public class Player implements Serializable {
     private List<String> classChoices = new ArrayList<>();
     private Game game;
     private int wildCardAmount;
+    private int wildCardsForNextTurn;
     private int usedWildcards;
     private boolean selected;
     private boolean usedActiveAbility;
@@ -416,10 +417,23 @@ public class Player implements Serializable {
 
     public void resetWildCardAmount(Context context) {
         wildCardAmount = GeneralSettingsLocalStore.fromContext(context).playerWildCardCount();
+        wildCardsForNextTurn = 0;
     }
 
     public void gainWildCards(int numberOfCardsToGain) {
         wildCardAmount += numberOfCardsToGain;
+    }
+
+    public void gainWildCardsNextTurn(int numberOfCardsToGain) {
+        wildCardsForNextTurn += numberOfCardsToGain;
+    }
+
+    /**
+     * Call when the player's turn starts.
+     */
+    public void collectWildCardsForTurn() {
+        wildCardAmount += wildCardsForNextTurn;
+        wildCardsForNextTurn = 0;
     }
 
     public void loseWildCards(int numberOfWildCardsToLose) {

@@ -104,7 +104,7 @@ public class PowerUps {
             case HIGH_STAKES:
                 activity.displayToastMessage("Activated: " + HIGH_STAKES);
                 activity.updateDrinkNumberCounter(3, true);
-                player.gainWildCards(2);
+                player.gainWildCardsNextTurn(2);
                 player.usePowerUp(powerUpName);
                 break;
             case TRADE_UP:

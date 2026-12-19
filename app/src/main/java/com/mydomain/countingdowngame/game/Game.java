@@ -359,6 +359,7 @@ public class Game {
 
     public void incrementPlayerQuizIncorrectAnswers(Player player) {
         if (player != null) {
+            setQuizWasTriggered(true);
             player.incrementIncorrectQuizAnswers();
             Log.d(TAG, "incrementPlayerQuizIncorrectAnswers: " + player.getIncorrectQuizAnswers());
         }
