@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Greyed out until enough players are selected -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/bluedarktransparent">
+    <item android:id="@android:id/mask">
+        <shape>
+            <corners android:radius="24dp" />
+            <solid android:color="@color/white" />
+        </shape>
+    </item>
+    <item>
+        <selector>
+            <item android:state_activated="true">
+                <shape>
+                    <corners android:radius="24dp" />
+                    <stroke android:width="2.5dp" android:color="@color/bluedark" />
+                </shape>
+            </item>
+            <item>
+                <shape>
+                    <corners android:radius="24dp" />
+                    <stroke android:width="2.5dp" android:color="#66021457" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

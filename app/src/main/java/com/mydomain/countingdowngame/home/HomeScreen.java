@@ -113,7 +113,9 @@ public class HomeScreen extends playerChoiceComplimentary {
     }
 
     private void setupDrinkGif() {
+        CountdownWheelView countdownWheel = findViewById(R.id.countdownWheel);
         drinkGif.setOnClickListener(v -> {
+            countdownWheel.spin();
             if (!getMuteSoundState()) {
                 AudioManager.getInstance().playNextSong();
             }

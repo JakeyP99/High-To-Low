@@ -25,12 +25,16 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager.widget.ViewPager;
@@ -66,13 +70,17 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
 
     private static final int REQUEST_IMAGE_PICK = 1;
     private static final int REQUEST_DRAW = 2;
+    private static final int PLAYERS_PER_ROW = 4;
     private static final int CAMERA_PERMISSION_REQUEST_CODE = 1;
     private List<Player> playerList;
     private PlayerListAdapter playerListAdapter;
     private RecyclerView playerRecyclerView;
     private int selectedPlayerCount;
     private Button proceedButton;
+    private PlayerTableView playerTable;
+    private TextView playerHintTextView;
     private Player editingPlayer;
+    private AlertDialog classDialog;
 
     @Override
     protected void onResume() {
@@ -89,6 +97,7 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
         }
         playerListAdapter.notifyDataSetChanged();
         proceedButton.setEnabled(true);
+        updatePlayerControls();
     }
 
     @Override
@@ -96,9 +105,9 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
         super.onCreate(savedInstanceState);
         setContentView(R.layout.player_choice_main_activity);
 
+        applyScreenInsets();
         initializeViews();
         setupPlayerRecyclerView();
-        setupDrawButton();
         setupProceedButton();
         loadPlayerData();
 
@@ -113,24 +122,69 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
 
     public void onPlayerClick(int position) {
         Player player = playerList.get(position);
-        int nextSelectionOrder = getNextSelectionOrder();
-        player.setSelected(!player.isSelected());
 
         if (player.isSelected()) {
-            selectedPlayerCount++;
-            player.setSelectionOrder(nextSelectionOrder);
-            player.setClassChoice(null); // Clear any previous class choice when selecting
-            if (!Game.getInstance().isPlayCards() && Game.getInstance().getGameMode() == Game.GameMode.CLASSIC) {
-                chooseClass(position);
-            } else if (Game.getInstance().getGameMode() == Game.GameMode.CLASS_HUNT || Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
-                player.setClassChoice(CharacterClassDescriptions.NO_CLASS);
-            }
-        } else {
+            player.setSelected(false);
             selectedPlayerCount--;
             player.setClassChoice(null); // Clear class choice when deselecting
+            refreshSelection();
+            return;
         }
 
-        playerListAdapter.notifyItemChanged(position);
+        Game.GameMode gameMode = Game.getInstance().getGameMode();
+        if (!Game.getInstance().isPlayCards() && gameMode == Game.GameMode.CLASSIC) {
+            chooseClass(position); // They join the table once they confirm a class
+        } else if (gameMode == Game.GameMode.CLASS_HUNT || gameMode == Game.GameMode.QUIZ_RUN) {
+            selectPlayer(player, CharacterClassDescriptions.NO_CLASS);
+        } else {
+            selectPlayer(player, null);
+        }
+    }
+
+    private void selectPlayer(Player player, String classChoice) {
+        if (player.isSelected()) return; // Ignore a double tap
+
+        player.setSelectionOrder(getNextSelectionOrder());
+        player.setSelected(true);
+        selectedPlayerCount++;
+        player.setClassChoice(classChoice);
+        refreshSelection();
+    }
+
+    private void refreshSelection() {
+        playerListAdapter.setTurnOrder(getSelectedPlayers());
+        updatePlayerControls();
+    }
+
+    private List<Player> getSelectedPlayers() {
+        List<Player> selectedPlayers = new ArrayList<>();
+        for (Player player : playerList) {
+            if (player.isSelected()) {
+                selectedPlayers.add(player);
+            }
+        }
+        selectedPlayers.sort(Comparator.comparingInt(Player::getSelectionOrder));
+        return selectedPlayers;
+    }
+
+    // Keeps the panel's colour behind the navigation bar on phones that draw apps edge to edge
+    private void applyScreenInsets() {
+        View panel = findViewById(R.id.playerPanel);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.playerChoiceRoot), (root, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            root.setPadding(bars.left, bars.top, bars.right, 0);
+            panel.setPadding(0, 0, 0, bars.bottom);
+            return windowInsets;
+        });
+    }
+
+    private void updatePlayerControls() {
+        boolean ready = selectedPlayerCount >= 2;
+        proceedButton.setActivated(ready);
+        playerTable.setPlayers(getSelectedPlayers());
+        playerHintTextView.setText(playerList.isEmpty()
+                ? "Tap + to create your first player"
+                : "Tap a player to join, hold to edit");
     }
 
     // Based on the highest order in use, as the player count repeats after a deselection
@@ -148,6 +202,13 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
         showEditPlayerOptionsDialog(player);
     }
 
+    @Override
+    public void onCreatePlayerClick() {
+        chooseCharacterCreation();
+        btnUtils.vibrateDevice();
+        btnUtils.playSoundEffects();
+    }
+
     private void showEditPlayerOptionsDialog(Player player) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.CustomAlertDialogTheme);
         View dialogView = getLayoutInflater().inflate(R.layout.player_choice_edit_options_dialog, null);
@@ -155,6 +216,7 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
         Button capturePhotoButton = dialogView.findViewById(R.id.capturePhotoButton);
         Button drawPhotoButton = dialogView.findViewById(R.id.drawPhotoButton);
         Button editNameButton = dialogView.findViewById(R.id.editNameButton);
+        Button deletePlayerButton = dialogView.findViewById(R.id.deletePlayerButton);
 
         AlertDialog dialog = builder.setView(dialogView).create();
 
@@ -177,6 +239,11 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
         btnUtils.setButton(editNameButton, () -> {
             dialog.dismiss();
             showEditNameDialog(player);
+        });
+
+        btnUtils.setButton(deletePlayerButton, () -> {
+            dialog.dismiss();
+            deletePlayer(playerList.indexOf(player));
         });
         dialog.show();
     }
@@ -240,12 +307,10 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
         playerList = new ArrayList<>();
         playerListAdapter = new PlayerListAdapter(this, playerList, this);
         proceedButton = findViewById(R.id.button_done);
+        playerHintTextView = findViewById(R.id.playerHintTextView);
+        playerTable = findViewById(R.id.playerTable);
+        playerTable.setOnSeatClickListener(player -> onPlayerClick(playerList.indexOf(player)));
         selectedPlayerCount = 0;
-    }
-
-    private void setupDrawButton() {
-        Button drawButton = findViewById(R.id.createPlayerBtn);
-        btnUtils.setButton(drawButton, this::chooseCharacterCreation);
     }
 
     private List<CharacterClassStore> getSelectableClasses() {
@@ -258,6 +323,8 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
     }
 
     private void chooseClass(int position) {
+        if (classDialog != null && classDialog.isShowing()) return; // Ignore a double tap
+
         AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.CustomAlertDialogTheme);
         LayoutInflater inflater = getLayoutInflater();
 
@@ -335,20 +402,10 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
 
         builder.setView(dialogView);
         AlertDialog dialog = builder.create();
-        dialog.setOnCancelListener(dialogInterface -> handleCancelClick(position, dialog));
+        classDialog = dialog;
         dialog.show();
         btnUtils.setButton(confirmClass, () -> handleConfirmClick(position, dialog));
 
-    }
-
-    private void handleCancelClick(int position, AlertDialog dialog) {
-        Player player = playerList.get(position);
-        dialog.dismiss();
-        if (player.isSelected()) {
-            player.setSelected(false);
-            selectedPlayerCount--;
-            playerListAdapter.notifyItemChanged(position);
-        }
     }
 
     private void handleConfirmClick(int position, AlertDialog dialog) {
@@ -363,13 +420,11 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
             CharacterClassStore selectedCharacterClass = characterClasses.get(actualIndex);
 
             if (selectedCharacterClass != null) {
-                selectedPlayer.setClassChoice(selectedCharacterClass.getClassName());
+                selectPlayer(selectedPlayer, selectedCharacterClass.getClassName());
                 AbilityComplimentary.assignActiveAbilityCooldown(selectedPlayer);
-                playerListAdapter.notifyItemChanged(position);
                 dialog.dismiss();
             } else {
-                selectedPlayer.setClassChoice(null);
-                playerListAdapter.notifyItemChanged(position);
+                selectPlayer(selectedPlayer, null);
                 StyleableToast.makeText(this, selectedPlayer.getName() + " chose no class!", R.style.newToast).show();
                 dialog.dismiss();
             }
@@ -426,7 +481,7 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
     }
 
     private void setupProceedButton() {
-        btnUtils.setButton(proceedButton, () -> {
+        btnUtils.setStyledButton(proceedButton, () -> {
             if (selectedPlayerCount < 2) {
                 StyleableToast.makeText(this, "Please select at least 2 players.", R.style.newToast).show();
                 return;
@@ -437,13 +492,7 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
                 return;
             }
 
-            List<Player> selectedPlayers = new ArrayList<>();
-            for (Player player : playerList) {
-                if (player.isSelected()) {
-                    selectedPlayers.add(player);
-                }
-            }
-            selectedPlayers.sort(Comparator.comparingInt(Player::getSelectionOrder));
+            List<Player> selectedPlayers = getSelectedPlayers();
 
             Game.getInstance().setPlayerList(selectedPlayers);
             PlayerModelLocalStore.fromContext(this).saveSelectedPlayers(selectedPlayers);
@@ -510,6 +559,7 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
         player.setPhoto(photoString);
         playerListAdapter.notifyItemChanged(playerList.indexOf(player));
         Statistics.savePlayerPhoto(this, player.getName(), photoString);
+        updatePlayerControls();
         savePlayerData();
         editingPlayer = null;
     }
@@ -584,18 +634,20 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
         newPlayer.setSelected(false);
         playerList.add(newPlayer);
         playerListAdapter.notifyItemInserted(playerList.size() - 1);
+        updatePlayerControls();
         Statistics.saveGlobalTotalDrinkStat(this, 0, name);
         Statistics.savePlayerPhoto(this, name, photoString);
         savePlayerData();
     }
 
-    public void deletePlayer(int position) {
+    private void deletePlayer(int position) {
         Player player = playerList.get(position);
         if (player.isSelected()) {
             selectedPlayerCount--;
         }
         playerList.remove(position);
         playerListAdapter.notifyItemRemoved(position);
+        refreshSelection();
         savePlayerData();
     }
 
@@ -618,7 +670,7 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
 
 
     private void setupPlayerRecyclerView() {
-        GridLayoutManager layoutManager = new GridLayoutManager(this, 3);
+        GridLayoutManager layoutManager = new GridLayoutManager(this, PLAYERS_PER_ROW);
         int spacing = getResources().getDimensionPixelSize(R.dimen.grid_spacing);
         playerRecyclerView.setLayoutManager(layoutManager);
         playerRecyclerView.addItemDecoration(new SpaceItemDecoration(spacing));
@@ -637,7 +689,7 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
             outRect.left = spacing;
             outRect.right = spacing;
             outRect.bottom = spacing;
-            outRect.top = (parent.getChildAdapterPosition(view) < 3) ? spacing : 0;
+            outRect.top = (parent.getChildAdapterPosition(view) < PLAYERS_PER_ROW) ? spacing : 0;
         }
     }
 }

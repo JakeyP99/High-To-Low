@@ -17,13 +17,18 @@ import com.mydomain.countingdowngame.playerChoice.createPlayer.CharacterClassDes
 import com.mydomain.countingdowngame.player.Player;
 
 
+import java.util.ArrayList;
 import java.util.List;
 
-// RecyclerView adapter for player list
-public class PlayerListAdapter extends RecyclerView.Adapter<PlayerListAdapter.ViewHolder> {
+// RecyclerView adapter for player list, followed by a tile for creating a new player
+public class PlayerListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+    private static final Object SELECTION_CHANGED = new Object();
+    private static final int TYPE_PLAYER = 0;
+    private static final int TYPE_NEW_PLAYER = 1;
     private final PlayerChoice context;
     private final List<Player> players;
     private final ClickListener clickListener;
+    private List<Player> turnOrder = new ArrayList<>();
 
     public PlayerListAdapter(PlayerChoice context, List<Player> players, ClickListener clickListener) {
         this.context = context;
@@ -33,34 +38,65 @@ public class PlayerListAdapter extends RecyclerView.Adapter<PlayerListAdapter.Vi
 
     @NonNull
     @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(context).inflate(R.layout.player_choice_player_view, parent, false);
+    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        LayoutInflater inflater = LayoutInflater.from(context);
+        if (viewType == TYPE_NEW_PLAYER) {
+            View view = inflater.inflate(R.layout.player_choice_add_player_view, parent, false);
+            view.setOnClickListener(v -> clickListener.onCreatePlayerClick());
+            return new RecyclerView.ViewHolder(view) {
+            };
+        }
+        View view = inflater.inflate(R.layout.player_choice_player_view, parent, false);
         return new ViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        Player player = players.get(position);
-        holder.bind(player);
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+        if (holder instanceof ViewHolder) {
+            ((ViewHolder) holder).bind(players.get(position));
+        }
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position, @NonNull List<Object> payloads) {
+        if (holder instanceof ViewHolder && payloads.contains(SELECTION_CHANGED)) {
+            ((ViewHolder) holder).bindSelection(players.get(position));
+        } else {
+            super.onBindViewHolder(holder, position, payloads);
+        }
+    }
+
+    /**
+     * Updates every player without reloading their photo, as one tap can change everyone's turn number.
+     */
+    public void setTurnOrder(List<Player> selectedPlayers) {
+        turnOrder = selectedPlayers;
+        notifyItemRangeChanged(0, players.size(), SELECTION_CHANGED);
+    }
+
+    @Override
+    public int getItemViewType(int position) {
+        return position < players.size() ? TYPE_PLAYER : TYPE_NEW_PLAYER;
     }
 
     @Override
     public int getItemCount() {
-        return players.size();
+        return players.size() + 1;
     }
 
     public interface ClickListener {
         void onPlayerClick(int position);
 
         void onEditPlayerClick(int position);
+
+        void onCreatePlayerClick();
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
         ImageView playerPhotoImageView;
         TextView playerNameTextView;
         TextView playerClassTextView;
-        ImageView deletePlayerImageView;
-        ImageView editPlayerImageView;
+        TextView playerTurnTextView;
         View playerItemView;
 
         public ViewHolder(@NonNull View itemView) {
@@ -70,8 +106,7 @@ public class PlayerListAdapter extends RecyclerView.Adapter<PlayerListAdapter.Vi
             playerPhotoImageView = itemView.findViewById(R.id.playerPhotoImageView);
             playerNameTextView = itemView.findViewById(R.id.playerNameTextView);
             playerClassTextView = itemView.findViewById(R.id.playerClassTextView);
-            deletePlayerImageView = itemView.findViewById(R.id.deletePlayerImageView);
-            editPlayerImageView = itemView.findViewById(R.id.editPlayerImageView);
+            playerTurnTextView = itemView.findViewById(R.id.playerTurnTextView);
 
             playerItemView.setOnClickListener(v -> {
                 int position = getAdapterPosition();
@@ -80,18 +115,12 @@ public class PlayerListAdapter extends RecyclerView.Adapter<PlayerListAdapter.Vi
                 }
             });
 
-            deletePlayerImageView.setOnClickListener(v -> {
-                int position = getAdapterPosition();
-                if (position != RecyclerView.NO_POSITION) {
-                    context.deletePlayer(position);
-                }
-            });
-
-            editPlayerImageView.setOnClickListener(v -> {
+            playerItemView.setOnLongClickListener(v -> {
                 int position = getAdapterPosition();
                 if (position != RecyclerView.NO_POSITION) {
                     clickListener.onEditPlayerClick(position);
                 }
+                return true;
             });
         }
 
@@ -104,10 +133,14 @@ public class PlayerListAdapter extends RecyclerView.Adapter<PlayerListAdapter.Vi
                     .apply(RequestOptions.circleCropTransform())
                     .into(playerPhotoImageView);
 
-            playerNameTextView.setBackgroundResource(R.drawable.outlineforbutton);
             playerNameTextView.setText(player.getName());
-            playerNameTextView.setPadding(30, 20, 30, 30);
+            bindSelection(player);
+        }
+
+        private void bindSelection(Player player) {
+            // Lets long names scroll
             playerNameTextView.setSelected(true);
+            playerClassTextView.setSelected(true);
 
             if (player.isSelected() && player.getClassChoice() != null && !player.getClassChoice().isEmpty()) {
                 if (player.getClassChoice().equals(CharacterClassDescriptions.NO_CLASS)) {
@@ -120,15 +153,11 @@ public class PlayerListAdapter extends RecyclerView.Adapter<PlayerListAdapter.Vi
                 playerClassTextView.setVisibility(View.INVISIBLE);
             }
 
-            if (player.isSelected()) {
-                playerItemView.setBackgroundResource(R.drawable.selectedplayer);
-                deletePlayerImageView.setVisibility(View.INVISIBLE);
-                editPlayerImageView.setVisibility(View.INVISIBLE);
-            } else {
-                playerItemView.setBackgroundResource(0);
-                deletePlayerImageView.setVisibility(View.VISIBLE);
-                editPlayerImageView.setVisibility(View.VISIBLE);
-            }
+            boolean selected = player.isSelected();
+            playerItemView.setActivated(selected);
+            playerPhotoImageView.setBackgroundResource(selected ? R.drawable.player_circle_selected : R.drawable.player_circle_outline);
+            playerTurnTextView.setVisibility(selected ? View.VISIBLE : View.GONE);
+            playerTurnTextView.setText(String.valueOf(turnOrder.indexOf(player) + 1));
         }
     }
 }

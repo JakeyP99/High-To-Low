@@ -6,6 +6,14 @@
     android:background="@android:color/white"
     android:fitsSystemWindows="true">
 
+    <com.mydomain.countingdowngame.home.FizzView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <!-- Mute/Sound Icons -->
     <pl.droidsonroids.gif.GifImageView
         android:id="@+id/soundGif"
@@ -125,17 +133,23 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <pl.droidsonroids.gif.GifImageView
-        android:id="@+id/drinkGif"
-        android:layout_width="180dp"
+    <com.mydomain.countingdowngame.home.CountdownWheelView
+        android:id="@+id/countdownWheel"
+        android:layout_width="220dp"
         android:layout_height="220dp"
-        android:background="@android:color/transparent"
-        android:src="@drawable/shots"
         app:layout_constraintBottom_toTopOf="@+id/quickplay"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/titleLayout"
-        app:layout_constraintVertical_bias="0.49" />
+        app:layout_constraintVertical_bias="0.49">
+
+        <pl.droidsonroids.gif.GifImageView
+            android:id="@+id/drinkGif"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/transparent"
+            android:src="@drawable/shots" />
+    </com.mydomain.countingdowngame.home.CountdownWheelView>
 
     <!-- Play Classic Button -->
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -144,13 +158,13 @@
         android:layout_height="90dp"
         android:layout_marginStart="32dp"
         android:layout_marginEnd="32dp"
-        android:background="@drawable/outlineforbutton"
+        android:background="@drawable/home_button_background"
         android:clickable="true"
         android:focusable="true"
         android:paddingEnd="12dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/drinkGif"
+        app:layout_constraintTop_toBottomOf="@id/countdownWheel"
         app:layout_constraintVertical_chainStyle="packed">
 
         <ImageView
@@ -209,7 +223,7 @@
         android:layout_height="90dp"
         android:layout_marginStart="32dp"
         android:layout_marginEnd="32dp"
-        android:background="@drawable/outlineforbutton"
+        android:background="@drawable/home_button_background"
         android:clickable="true"
         android:focusable="true"
         android:paddingEnd="12dp"
@@ -275,7 +289,7 @@
         android:layout_height="60dp"
         android:layout_marginStart="32dp"
         android:layout_marginEnd="8dp"
-        android:background="@drawable/outlineforbutton"
+        android:background="@drawable/home_button_background"
         android:fontFamily="@font/viga"
         android:text="Settings"
         android:textAllCaps="false"
@@ -293,7 +307,7 @@
         android:layout_height="60dp"
         android:layout_marginStart="8dp"
         android:layout_marginEnd="32dp"
-        android:background="@drawable/outlineforbutton"
+        android:background="@drawable/home_button_background"
         android:fontFamily="@font/viga"
         android:text="Statistics"
         android:textAllCaps="false"

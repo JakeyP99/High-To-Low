@@ -141,6 +141,19 @@ public class ButtonUtils {
             return false;
         });
 
+        setClickAction(view, buttonAction);
+    }
+
+    /**
+     * For buttons whose own background already shows when they are pressed.
+     */
+    public void setStyledButton(final View view, final Runnable buttonAction) {
+        if (view != null) {
+            setClickAction(view, buttonAction);
+        }
+    }
+
+    private void setClickAction(View view, Runnable buttonAction) {
         view.setOnClickListener(v -> {
             if (buttonAction != null) {
                 buttonAction.run();
