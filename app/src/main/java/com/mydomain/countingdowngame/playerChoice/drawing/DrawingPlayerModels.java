@@ -52,7 +52,8 @@ public class DrawingPlayerModels extends ButtonUtilsActivity {
         btnUtils.setButton(btnCancel, this::cancelDrawing);
         btnUtils.setButton(colorButton, () -> {
             showColorPickerDialog();
-            setDefaultPenSize();
+            // The size slider controls the eraser in eraser mode, so leave it alone
+            if (!drawingView.isEraserMode()) setDefaultPenSize();
         });
         btnUtils.setButton(eraserButton, this::toggleEraserMode);
     }

@@ -47,6 +47,7 @@ import com.mydomain.countingdowngame.playerChoice.createPlayer.CharacterClassPag
 import com.mydomain.countingdowngame.playerChoice.createPlayer.CharacterClassStore;
 import com.mydomain.countingdowngame.playerChoice.createPlayer.PlayerModelLocalStore;
 import com.mydomain.countingdowngame.playerChoice.drawing.DrawingPlayerModels;
+import com.mydomain.countingdowngame.settings.GeneralSettingsLocalStore;
 import com.mydomain.countingdowngame.statistics.Statistics;
 import com.tbuonomo.viewpagerdotsindicator.DotsIndicator;
 
@@ -247,6 +248,15 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
         btnUtils.setButton(drawButton, this::chooseCharacterCreation);
     }
 
+    private List<CharacterClassStore> getSelectableClasses() {
+        List<CharacterClassStore> classes = generateCharacterClasses();
+        // The Quiz Magician has nothing to do without quizzes
+        if (!GeneralSettingsLocalStore.fromContext(this).isQuizActivated()) {
+            classes.removeIf(c -> CharacterClassDescriptions.QUIZ_MAGICIAN.equals(c.getClassName()));
+        }
+        return classes;
+    }
+
     private void chooseClass(int position) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.CustomAlertDialogTheme);
         LayoutInflater inflater = getLayoutInflater();
@@ -254,7 +264,7 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
         View dialogView = inflater.inflate(R.layout.player_choice_characterclass_selection, null);
         Button confirmClass = dialogView.findViewById(R.id.btnConfirmClass);
 
-        List<CharacterClassStore> characterClasses = generateCharacterClasses();
+        List<CharacterClassStore> characterClasses = getSelectableClasses();
 
         int itemsPerPage = 1;
         List<List<CharacterClassStore>> pages = new ArrayList<>();
@@ -346,7 +356,7 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
         ViewPager viewPager = dialog.findViewById(R.id.classRecyclerView);
 
         if (viewPager != null) {
-            List<CharacterClassStore> characterClasses = generateCharacterClasses();
+            List<CharacterClassStore> characterClasses = getSelectableClasses();
             int realCount = characterClasses.size();
             int selectedPage = viewPager.getCurrentItem();
             int actualIndex = selectedPage % realCount;

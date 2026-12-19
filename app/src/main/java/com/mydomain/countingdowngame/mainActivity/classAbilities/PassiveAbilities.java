@@ -216,8 +216,7 @@ public class PassiveAbilities extends ButtonUtilsActivity {
     public static void handleTrollPassive(Player currentPlayer) {
         if (isFirstTurn) return;
 
-        // 2. If current player is a Troll, generate hunger for others
-        if (currentPlayer.getClassChoices().contains(TROLL) && !currentPlayer.isRemoved()) {
+        if (!currentPlayer.isRemoved()) {
             int chance = new Random().nextInt(100);
 
             if (chance < 10) {
@@ -280,7 +279,7 @@ public class PassiveAbilities extends ButtonUtilsActivity {
             handleArcherPassive(currentPlayer);
         }
 
-        if (classes.contains(TROLL)) {
+        if (classes.contains(TROLL) || isAngryJimActive) {
             handleTrollPassive(currentPlayer);
         }
     }

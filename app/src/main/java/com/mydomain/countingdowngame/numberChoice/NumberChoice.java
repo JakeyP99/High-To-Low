@@ -31,10 +31,12 @@ public class NumberChoice extends ButtonUtilsActivity {
     private pl.droidsonroids.gif.GifImageView muteGif;
     private pl.droidsonroids.gif.GifImageView soundGif;
     private boolean isGenerating = false;
+    private boolean isStartingGame = false;
 
     @Override
     protected void onResume() {
         super.onResume();
+        isStartingGame = false;
         originalNumberField.setText("");
         originalNumberField.setFocusableInTouchMode(true);
         originalNumberField.setFocusable(true);
@@ -94,6 +96,8 @@ public class NumberChoice extends ButtonUtilsActivity {
     }
 
     private void onSubmitClicked() {
+        if (isGenerating || isStartingGame) return;
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             originalNumberField.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         }
@@ -134,12 +138,7 @@ public class NumberChoice extends ButtonUtilsActivity {
         YoYo.with(Techniques.RubberBand).duration(300).onEnd(animator -> {
             // Animation has ended, start the MainActivity here
             isGenerating = false;
-
-            if (Game.getInstance().isPlayCards()) {
-                goToCardGame(startingNumber);
-            } else {
-                gotoGame(startingNumber);
-            }
+            startChosenGame();
         }).playOn(originalNumberField);
 
         originalNumberField.setFocusable(false);
@@ -147,6 +146,8 @@ public class NumberChoice extends ButtonUtilsActivity {
 
 
     private void onRandomClicked() {
+        if (isGenerating || isStartingGame) return;
+
         Button btnRandom = findViewById(R.id.btnRandomNumber);
         Button btnSubmit = findViewById(R.id.btnSubmitNumbers);
         btnRandom.setEnabled(false);
@@ -180,11 +181,7 @@ public class NumberChoice extends ButtonUtilsActivity {
                         isGenerating = false;
                         btnRandom.setEnabled(true);
                         btnSubmit.setEnabled(true);
-                        if (Game.getInstance().isPlayCards()) {
-                            goToCardGame(startingNumber);
-                        } else {
-                            gotoGame(startingNumber);
-                        }
+                        startChosenGame();
                     }).playOn(originalNumberField);
                 }
             }
@@ -198,6 +195,15 @@ public class NumberChoice extends ButtonUtilsActivity {
         originalNumberField.setFocusableInTouchMode(true); // Enable editing of the field
     }
 
+
+    private void startChosenGame() {
+        isStartingGame = true; // Ignore taps until this screen is shown again
+        if (Game.getInstance().isPlayCards()) {
+            goToCardGame(startingNumber);
+        } else {
+            gotoGame(startingNumber);
+        }
+    }
 
     private void goToCardGame(int chamberNumberCount) {
         savePreferences();

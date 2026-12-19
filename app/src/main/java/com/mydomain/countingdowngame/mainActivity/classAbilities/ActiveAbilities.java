@@ -46,6 +46,7 @@ import com.mydomain.countingdowngame.game.Game;
 import com.mydomain.countingdowngame.mainActivity.MainActivityGame;
 import com.mydomain.countingdowngame.mainActivity.wildCards.PowerUps;
 import com.mydomain.countingdowngame.player.Player;
+import com.mydomain.countingdowngame.settings.GeneralSettingsLocalStore;
 import com.mydomain.countingdowngame.utils.ButtonUtilsActivity;
 import com.mydomain.countingdowngame.wildCards.api.RiddleSessionManager;
 
@@ -173,12 +174,14 @@ public class ActiveAbilities extends ButtonUtilsActivity {
         }
 
         Player randomPlayer = eligiblePlayers.get(new Random().nextInt(eligiblePlayers.size()));
+        int wildcardsBefore = randomPlayer.getWildCardAmount();
         randomPlayer.removeWildCard(randomPlayer, 2);
 
         int wildcardsLeft = randomPlayer.getWildCardAmount();
+        String lostText = wildcardsBefore - wildcardsLeft == 1 ? "one wildcard" : "two wildcards";
         String wildcardText = wildcardsLeft == 0 ? "no more wildcards" : (wildcardsLeft == 1 ? "1 wildcard left" : wildcardsLeft + " wildcards left");
 
-        activity.mainActivityDialog.showMainDialog(GOBLIN + "'s Active: \n\n" + randomPlayer.getName() + " lost two wildcards.\n\n" + randomPlayer.getName() + " now has " + wildcardText + ".");
+        activity.mainActivityDialog.showMainDialog(GOBLIN + "'s Active: \n\n" + randomPlayer.getName() + " lost " + lostText + ".\n\n" + randomPlayer.getName() + " now has " + wildcardText + ".");
         currentPlayer.loseWildCards(1);
         markAbilityUsed(GOBLIN, currentPlayer);
         activity.renderPlayerUI(true);
@@ -250,20 +253,29 @@ public class ActiveAbilities extends ButtonUtilsActivity {
         hideAbilityButton();
     }
 
-    public static void awardRandomClass(Player player) {
+    /**
+     * The classes a player could still be awarded.
+     */
+    public static List<String> getAwardableClasses(Player player) {
         String[] allPossibleClasses = {
                 CharacterClassDescriptions.ANGRY_JIM, CharacterClassDescriptions.ARCHER, CharacterClassDescriptions.GAMBLER, CharacterClassDescriptions.GOBLIN, CharacterClassDescriptions.QUIZ_MAGICIAN,
                 CharacterClassDescriptions.SCIENTIST, CharacterClassDescriptions.SOLDIER, CharacterClassDescriptions.SURVIVOR, CharacterClassDescriptions.TROLL, CharacterClassDescriptions.WITCH
         };
 
+        boolean quizzesEnabled = GeneralSettingsLocalStore.fromContext(activity).isQuizActivated();
         List<String> currentClasses = player.getClassChoices();
         List<String> availableClasses = new ArrayList<>();
         for (String c : allPossibleClasses) {
+            if (QUIZ_MAGICIAN.equals(c) && !quizzesEnabled) continue;
             if (!currentClasses.contains(c)) {
                 availableClasses.add(c);
             }
         }
+        return availableClasses;
+    }
 
+    public static void awardRandomClass(Player player) {
+        List<String> availableClasses = getAwardableClasses(player);
         if (availableClasses.isEmpty()) return;
 
         String chosenClass = availableClasses.get(new Random().nextInt(availableClasses.size()));
@@ -1121,7 +1133,10 @@ public class ActiveAbilities extends ButtonUtilsActivity {
     public static boolean isAbilityAvailable(Player player, String classChoice) {
         if (CharacterClassDescriptions.NO_CLASS.equals(classChoice)) return false;
         if (player.getClassCooldown(classChoice) > 0) return false;
-        if (ANGRY_JIM.equals(classChoice)) return game.getPlayerAmount() > 1;
+        // These need another player to target
+        if (ANGRY_JIM.equals(classChoice) || GAMBLER.equals(classChoice) || TROLL.equals(classChoice)) {
+            return game.getPlayerAmount() > 1;
+        }
         if (ARCHER.equals(classChoice)) return drinkNumberCounterInt >= 2;
         if (SOLDIER.equals(classChoice)) return !isFirstTurn && game.getCurrentNumber() <= 10;
         if (QUIZ_MAGICIAN.equals(classChoice)) return player.getWildCardAmount() >= 1;

@@ -87,6 +87,9 @@ public class EndActivityGame extends ButtonUtilsActivity {
         for (Player p : gameInstance.getPlayers()) {
             Statistics.saveGlobalGamesPlayed(this, p.getName());
         }
+        for (Player p : gameInstance.getEscapedPlayers()) {
+            Statistics.saveGlobalGamesPlayed(this, p.getName());
+        }
     }
 
     private void initializeViews() {

@@ -34,6 +34,7 @@ public class Game {
     private int catastropheQuantity = 0;
     private GameEventListener gameEventListener;
     private ArrayList<Player> players = new ArrayList<>();
+    private final List<Player> escapedPlayers = new ArrayList<>();
     private Boolean playerUsedWildcards = false;
     private Boolean quizWasTriggered = false;
     private Boolean numberWasGenerated = false;
@@ -138,6 +139,7 @@ public class Game {
 
         repeatingTurnsMap.remove(player);
         players.remove(indexToRemove);
+        escapedPlayers.add(player);
 
         if (indexToRemove < playerNames.size()) {
             playerNames.remove(indexToRemove);
@@ -161,6 +163,13 @@ public class Game {
         }
     }
 
+
+    /**
+     * Players who left the game early, such as an escaped Soldier.
+     */
+    public List<Player> getEscapedPlayers() {
+        return escapedPlayers;
+    }
 
     public void recordTurn(Player player, int number) {
         turns.add(new GameTurns(player.getName(), number));
@@ -478,6 +487,7 @@ public class Game {
     public void reset() {
         gameStarted = false;
         players.clear();
+        escapedPlayers.clear();
         playerNames.clear();
         repeatingTurnsMap.clear();
         turns.clear();

@@ -82,8 +82,7 @@ public class MainActivityNumberGenerator {
         if (mode == Game.GameMode.CLASS_HUNT && !hasAnyClass) {
             showRoulette = true;
         } else if (mode == Game.GameMode.CRAZY) {
-            int totalAvailableClasses = 10;
-            if (currentPlayer != null && currentPlayer.getClassChoices().size() < totalAvailableClasses) {
+            if (currentPlayer != null && !ActiveAbilities.getAwardableClasses(currentPlayer).isEmpty()) {
                 showRoulette = true;
             }
         }
@@ -266,8 +265,7 @@ public class MainActivityNumberGenerator {
                 if (mode == Game.GameMode.CLASS_HUNT && hasNoClass) {
                     shouldAwardClass = true;
                 } else if (mode == Game.GameMode.CRAZY) {
-                    int totalClasses = 10;
-                    if (currentPlayer.getClassChoices().size() < totalClasses) {
+                    if (!ActiveAbilities.getAwardableClasses(currentPlayer).isEmpty()) {
                         shouldAwardClass = true;
                     }
                 }
