@@ -198,9 +198,7 @@ public class PassiveAbilities extends ButtonUtilsActivity {
     }
 
     public static void handleArcherPassive(Player currentPlayer) {
-        if (!currentPlayer.getClassChoices().contains(ANGRY_JIM)) {
-            currentPlayer.incrementPassiveAbilityTurnCounter();
-        }
+        currentPlayer.incrementPassiveAbilityTurnCounter();
 
         if (currentPlayer.getPassiveAbilityTurnCounter() == 3) {
             currentPlayer.resetPassiveAbilityTurnCounter();

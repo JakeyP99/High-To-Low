@@ -64,6 +64,31 @@ public class Statistics extends ButtonUtilsActivity implements StatisticsAdapter
         updateStat(context, playerName, "_gamesplayed", 1);
     }
 
+    /**
+     * Moves a player's stats and photo to their new name, adding to any stats already saved under it.
+     */
+    public static void renamePlayer(Context context, String oldName, String newName) {
+        String oldPrefix = getKeyPrefix(oldName);
+        String newPrefix = getKeyPrefix(newName);
+        if (oldPrefix.equals(newPrefix)) return;
+
+        SharedPreferences prefs = getPrefs(context);
+        SharedPreferences.Editor editor = prefs.edit();
+
+        for (String suffix : new String[]{"_drinks", "_gameslost", "_gamesplayed"}) {
+            int total = prefs.getInt(oldPrefix + suffix, 0) + prefs.getInt(newPrefix + suffix, 0);
+            editor.putInt(newPrefix + suffix, total);
+            editor.remove(oldPrefix + suffix);
+        }
+
+        String photo = prefs.getString(oldPrefix + "_photo", null);
+        if (photo != null) {
+            editor.putString(newPrefix + "_photo", photo);
+            editor.remove(oldPrefix + "_photo");
+        }
+        editor.apply();
+    }
+
     public static void savePlayerPhoto(Context context, String playerName, String photoString) {
         SharedPreferences.Editor editor = getPrefs(context).edit();
         editor.putString(getKeyPrefix(playerName) + "_photo", photoString);

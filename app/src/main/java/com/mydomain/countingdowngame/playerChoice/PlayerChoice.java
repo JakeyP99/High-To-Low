@@ -189,14 +189,37 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
 
         btnUtils.setButton(okayButton,() -> {
             String name = nameEditText.getText().toString().trim();
+            if (!isValidPlayerName(name, player)) return;
 
-            // validation...
-
+            Statistics.renamePlayer(this, player.getName(), name);
             player.setName(name);
             playerListAdapter.notifyItemChanged(playerList.indexOf(player));
             savePlayerData();
             dialog.dismiss();
         });
+    }
+
+    /**
+     * Checks a name and tells the user what is wrong with it.
+     *
+     * @param renamedPlayer the player being renamed, or null when creating a new player
+     */
+    private boolean isValidPlayerName(String name, Player renamedPlayer) {
+        if (name.isEmpty()) {
+            StyleableToast.makeText(this, "Please enter a name.", R.style.newToast).show();
+            return false;
+        }
+        if (name.length() >= 20) {
+            StyleableToast.makeText(this, "Name must be less than 20 characters.", R.style.newToast).show();
+            return false;
+        }
+        for (Player player : playerList) {
+            if (player != renamedPlayer && player.getName().equalsIgnoreCase(name)) {
+                StyleableToast.makeText(this, "Name already exists, please choose a unique name.", R.style.newToast).show();
+                return false;
+            }
+        }
+        return true;
     }
 
     private void initializeViews() {
@@ -482,25 +505,7 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
 
         btnUtils.setButton(okayButton, () -> {
             String name = nameEditText.getText().toString().trim();
-            if (name.isEmpty()) {
-                StyleableToast.makeText(PlayerChoice.this, "Please enter a name.", R.style.newToast).show();
-                return;
-            }
-            if (name.length() >= 20) {
-                StyleableToast.makeText(PlayerChoice.this, "Name must be less than 20 characters.", R.style.newToast).show();
-                return;
-            }
-            boolean nameExists = false;
-            for (Player player : playerList) {
-                if (player.getName().equalsIgnoreCase(name)) {
-                    nameExists = true;
-                    break;
-                }
-            }
-            if (nameExists) {
-                StyleableToast.makeText(PlayerChoice.this, "Name already exists, please choose a unique name.", R.style.newToast).show();
-                return;
-            }
+            if (!isValidPlayerName(name, null)) return;
             dialog.dismiss();
             createNewPlayer(bitmap, name);
         });

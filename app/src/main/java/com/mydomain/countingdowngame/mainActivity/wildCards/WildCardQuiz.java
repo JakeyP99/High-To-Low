@@ -145,10 +145,11 @@ public class WildCardQuiz {
 
     private void finalizeQuiz(boolean correct) {
         if (isQuizMagicianActive()) {
-            if (correct) {
+            boolean streakComplete = activity.getQuizActiveCorrectCount() + 1 >= MainActivityGame.MAX_QUIZ_STREAK;
+            if (correct && !streakComplete) {
                 showMagicianStreakChoice();
             } else {
-                activity.setWasQuizCorrect(false);
+                activity.setWasQuizCorrect(correct);
                 callback.onDismissRequested();
                 activity.stopQuizMagicianStreak();
             }

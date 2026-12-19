@@ -55,6 +55,7 @@ import pl.droidsonroids.gif.GifImageView;
 public class MainActivityGame extends SharedMainActivity {
 
     //-----------------------------------------------------Constants---------------------------------------------------//
+    public static final int MAX_QUIZ_STREAK = 5;
     static final int BACK_PRESS_DELAY = 3000; // 3 seconds
     //-----------------------------------------------------Public ---------------------------------------------------//
     public static int drinkNumberCounterInt = 0;
@@ -324,14 +325,14 @@ public class MainActivityGame extends SharedMainActivity {
         updateWildCardVisibilityIfNeeded(activePlayer);
         updateNumberText();
 
-        game.setLastTurnPlayer(activePlayer);
-
-
         if (!isPowerUp) {
             isGenerateButtonUnlocked = false;
             activePlayer.decrementCooldowns();
             activePlayer.setUsedActiveAbility(false);
             characterPassiveClassAffects();
+            // Set after the passives, as Angry Jim's compares the previous turn's player with the current one
+            game.setLastTurnPlayer(activePlayer);
+            updateTurnText(activePlayer); // Passives can add turns
             PassiveAbilities.showCombinedPassives();
             PassiveAbilities.resetGoblinTrigger();
             isQuizActiveAbilitySession = false;
@@ -515,6 +516,14 @@ public class MainActivityGame extends SharedMainActivity {
         textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
     }
 
+    private void updateTurnText(Player currentPlayer) {
+        int turnCount = currentPlayer.getPlayerTurnCount();
+        String turnText = turnCount == 1 ? "Turn" : "Turns";
+        String fullTurnText = currentPlayer.getName() + " has " + turnCount + " " + turnText;
+        nextPlayerText.setText(fullTurnText);
+        updateTextSize(fullTurnText, nextPlayerText);
+    }
+
     private void updatePlayerInfo(Player currentPlayer) {
         String playerName = currentPlayer.getName();
         String playerImageString = currentPlayer.getPhoto();
@@ -523,13 +532,9 @@ public class MainActivityGame extends SharedMainActivity {
         // Ensure hidden state is reflected on UI
         updateNumber(game.getCurrentNumber());
 
-        int turnCount = currentPlayer.getPlayerTurnCount();
         int wildCardCount = currentPlayer.getWildCardAmount();
 
-        String turnText = turnCount == 1 ? "Turn" : "Turns";
-        String fullTurnText = playerName + " has " + turnCount + " " + turnText;
-        nextPlayerText.setText(fullTurnText);
-        updateTextSize(nextPlayerText.getText().toString(), nextPlayerText);
+        updateTurnText(currentPlayer);
         textWildCount.setText(String.valueOf(wildCardCount));
 
         if (playerImageString != null) {
@@ -817,7 +822,7 @@ public class MainActivityGame extends SharedMainActivity {
                 quizActiveCorrectCount++;
             }
 
-            if (quizActiveQuestionsCount < 5 && wasQuizCorrect) {
+            if (quizActiveQuestionsCount < MAX_QUIZ_STREAK && wasQuizCorrect) {
                 wildCardActivate();
                 return;
             } else {
