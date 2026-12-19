@@ -3,7 +3,6 @@ package com.mydomain.countingdowngame.mainActivity;
 import static android.content.ContentValues.TAG;
 import static com.mydomain.countingdowngame.playerChoice.createPlayer.CharacterClassDescriptions.ANGRY_JIM;
 import static com.mydomain.countingdowngame.playerChoice.createPlayer.CharacterClassDescriptions.GAMBLER;
-import static com.mydomain.countingdowngame.playerChoice.createPlayer.CharacterClassDescriptions.QUIZ_MAGICIAN;
 import static com.mydomain.countingdowngame.mainActivity.MainActivityCatastrophes.decreaseNumberByRandom;
 import static com.mydomain.countingdowngame.mainActivity.MainActivityCatastrophes.increaseNumberByRandom;
 import static com.mydomain.countingdowngame.mainActivity.MainActivityCatastrophes.reverseTurnOrder;
@@ -298,8 +297,8 @@ public class MainActivityGame extends SharedMainActivity {
     private void handleGenerateClick() {
         Player currentPlayer = game.getCurrentPlayer();
         int currentNum = game.getCurrentNumber();
-        boolean isGambler = GAMBLER.equals(currentPlayer.getClassChoice());
-        boolean isAngryJimUnder50 = ANGRY_JIM.equals(currentPlayer.getClassChoice()) && currentNum < 50;
+        boolean isGambler = currentPlayer.getClassChoices().contains(GAMBLER);
+        boolean isAngryJimUnder50 = currentPlayer.getClassChoices().contains(ANGRY_JIM) && currentNum < 50;
 
         if ((isGambler || isAngryJimUnder50) && currentNum > 5) {
             PassiveAbilities.showGamblerBetDialog(() -> {
@@ -368,7 +367,6 @@ public class MainActivityGame extends SharedMainActivity {
             });
         } else {
             updateNumberText(); // Use logic-aware display
-            PassiveAbilities.clearTrollDebuffs(game.getCurrentPlayer());
             game.nextPlayer();
         }
     }
@@ -682,7 +680,7 @@ public class MainActivityGame extends SharedMainActivity {
             WildCardProperties[] taskWildCards = Arrays.stream(repository.loadTaskCards()).filter(WildCardProperties::isEnabled).toArray(WildCardProperties[]::new);
             WildCardProperties[] truthWildCards = Arrays.stream(repository.loadTruthCards()).filter(WildCardProperties::isEnabled).toArray(WildCardProperties[]::new);
 
-            WildCardProperties[] selectedType = selectWildCardType(currentPlayer, quizWildCards, taskWildCards, truthWildCards);
+            WildCardProperties[] selectedType = selectWildCardType(quizWildCards, taskWildCards, truthWildCards);
 
             if (selectedType == null) {
                 currentPlayer.useSkip();
@@ -705,14 +703,14 @@ public class MainActivityGame extends SharedMainActivity {
         PassiveAbilities.checkGoblinPassive(currentPlayer, proceedToWildCard);
     }
 
-    private WildCardProperties[] selectWildCardType(Player currentPlayer, WildCardProperties[] quizWildCards, WildCardProperties[] taskWildCards, WildCardProperties[] truthWildCards) {
+    private WildCardProperties[] selectWildCardType(WildCardProperties[] quizWildCards, WildCardProperties[] taskWildCards, WildCardProperties[] truthWildCards) {
         GeneralSettingsLocalStore settings = GeneralSettingsLocalStore.fromContext(this);
 
         if (Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
             return quizWildCards.length > 0 ? quizWildCards : null;
         }
 
-        if (QUIZ_MAGICIAN.equals(currentPlayer.getClassChoice()) && isQuizActiveAbilitySession) {
+        if (isQuizActiveAbilitySession) {
             return quizWildCards.length > 0 ? quizWildCards : null;
         }
 

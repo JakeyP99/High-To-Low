@@ -86,6 +86,16 @@ public class PowerUps {
         updatePowerUpIcons(player);
     }
 
+    /**
+     * Grants immunity earned from an ability. Unlike gainPowerUp this ignores the two power-up limit,
+     * and goes first so its icon is always visible.
+     */
+    public static void gainImmunity(Player player) {
+        if (player == null) return;
+        player.getPowerUps().add(0, GET_OUT_OF_JAIL + ": Immune to landing on 0 once!");
+        updatePowerUpIcons(player);
+    }
+
     public static void activatePowerUp(String powerUpName, Player player) {
         if (player == null) return;
         String type = getPowerUpType(powerUpName);

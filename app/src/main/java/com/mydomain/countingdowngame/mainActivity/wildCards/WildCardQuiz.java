@@ -1,7 +1,5 @@
 package com.mydomain.countingdowngame.mainActivity.wildCards;
 
-import static com.mydomain.countingdowngame.playerChoice.createPlayer.CharacterClassDescriptions.QUIZ_MAGICIAN;
-
 import android.os.Handler;
 import android.util.TypedValue;
 import android.view.View;
@@ -144,7 +142,7 @@ public class WildCardQuiz {
     // ==========================================
 
     private void finalizeQuiz(boolean correct) {
-        if (isQuizMagicianActive()) {
+        if (activity.isQuizActiveAbilitySession()) {
             boolean streakComplete = activity.getQuizActiveCorrectCount() + 1 >= MainActivityGame.MAX_QUIZ_STREAK;
             if (correct && !streakComplete) {
                 showMagicianStreakChoice();
@@ -205,13 +203,12 @@ public class WildCardQuiz {
     }
 
     private void displayFinalMessage(boolean correct) {
-        boolean isMagician = QUIZ_MAGICIAN.equals(player.getClassChoice());
         String msg;
         if (correct) {
             if (Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
                 msg = player.getName() + " that's right! Your turn is skipped.";
             } else {
-                msg = player.getName() + " that's right! " + (isMagician ? "\n\n  Quiz Magician's Passive: Give out 2 drinks to everyone." : "\n\n Give out a drink.");
+                msg = player.getName() + " that's right! " + (isQuizMagician ? "\n\n  Quiz Magician's Passive: Give out 2 drinks to everyone." : "\n\n Give out a drink.");
             }
         } else {
             if (Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
@@ -252,10 +249,5 @@ public class WildCardQuiz {
 
     private void hideConfetti() {
         for (GifImageView gif : ui.confetti) if (gif != null) gif.setVisibility(View.GONE);
-    }
-
-    private boolean isQuizMagicianActive() {
-        boolean isMagician = QUIZ_MAGICIAN.equals(player.getClassChoice());
-        return isMagician && activity.isQuizActiveAbilitySession();
     }
 }

@@ -260,6 +260,8 @@ public class PassiveAbilities extends ButtonUtilsActivity {
 
         if (classes.contains(SOLDIER) && game.getNumberWasGenerated() && !isAngryJimActive) {
             handleSoldierPassive();
+            // An escaped soldier has no turn, and a queued skip would skip the next player instead
+            if (currentPlayer.isRemoved()) return;
         }
 
         if (classes.contains(WITCH) && game.getNumberWasGenerated() && !isAngryJimActive) {
@@ -304,11 +306,6 @@ public class PassiveAbilities extends ButtonUtilsActivity {
                 target.setWildcardsConsumed(true);
                 break;
         }
-    }
-
-    public static void clearTrollDebuffs(Player player) {
-        player.setClassConsumed(false);
-        player.setWildcardsConsumed(false);
     }
 
     public static void showGamblerBetDialog(Runnable onBetPlaced) {

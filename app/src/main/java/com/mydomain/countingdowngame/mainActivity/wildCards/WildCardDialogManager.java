@@ -65,7 +65,7 @@ public class WildCardDialogManager {
         DialogUI ui = bindViews(dialogView);
 
         Player player = Game.getInstance().getCurrentPlayer();
-        boolean isQuizMagician = QUIZ_MAGICIAN.equals(player.getClassChoice()) || (CharacterClassDescriptions.ANGRY_JIM.equals(player.getClassChoice()) && Game.getInstance().getCurrentNumber() < 50);
+        boolean isQuizMagician = player.getClassChoices().contains(QUIZ_MAGICIAN) || (player.getClassChoices().contains(CharacterClassDescriptions.ANGRY_JIM) && Game.getInstance().getCurrentNumber() < 50);
 
         setupBaseUI(ui, selectedCard, type, isQuizMagician);
 

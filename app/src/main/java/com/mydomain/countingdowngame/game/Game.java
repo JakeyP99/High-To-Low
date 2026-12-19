@@ -146,7 +146,10 @@ public class Game {
         if (players.isEmpty()) {
             currentPlayerId = 0;
         } else if (removingCurrent) {
-            currentPlayerId = currentPlayerId % players.size();
+            // The next player has shifted into this index, unless play runs the other way
+            currentPlayerId = reverseOrder
+                    ? (currentPlayerId - 1 + players.size()) % players.size()
+                    : currentPlayerId % players.size();
         } else if (indexToRemove < currentPlayerId) {
             currentPlayerId--;
         }
@@ -200,6 +203,12 @@ public class Game {
     public void nextPlayer() {
 
         Player currentPlayer = getCurrentPlayer();
+
+        // The Troll's effects last one turn, however that turn ends
+        if (currentPlayer != null) {
+            currentPlayer.setClassConsumed(false);
+            currentPlayer.setWildcardsConsumed(false);
+        }
 
         if (MainActivityGame.soldierActiveTurns > 0) {
             MainActivityGame.soldierActiveTurns--;

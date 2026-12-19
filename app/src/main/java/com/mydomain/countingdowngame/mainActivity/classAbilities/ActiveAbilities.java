@@ -134,7 +134,7 @@ public class ActiveAbilities extends ButtonUtilsActivity {
                 markAbilityUsed(SOLDIER, currentPlayer);
                 game.updateRepeatingTurns(currentPlayer, 1);
                 MainActivityGame.soldierActiveTurns = 2;
-                activity.renderPlayerUI(false);
+                activity.renderPlayerUI(true); // Same turn, so don't re-run turn start effects
                 activity.updateDrinkNumberCounter(4, true);
                 AudioManager.getInstance().playSoundEffects(activity, SOLDIER);
                 hideAbilityButton();
@@ -528,7 +528,7 @@ public class ActiveAbilities extends ButtonUtilsActivity {
         if (userAnswer == correctAnswer) {
             description = "PERFECT! \n\n" + player.getName() + " is now immune to landing on 0 once!";
             activity.mainActivityDialog.showDialog("Witch's Active!", description, R.layout.game_main_dialog, R.id.class_textview, R.id.description_textview, null);
-            PowerUps.gainPowerUp(player, PowerUps.GET_OUT_OF_JAIL + ": Immune to landing on 0 once!");
+            PowerUps.gainImmunity(player);
             return;
         }
 
@@ -616,7 +616,7 @@ public class ActiveAbilities extends ButtonUtilsActivity {
         String description;
         if (similarity >= 95) {
             description = "Perfect Cast (" + String.format("%.1f", similarity) + "%)! \n\n" + player.getName() + " is now immune to landing on 0 once!";
-            PowerUps.gainPowerUp(player, PowerUps.GET_OUT_OF_JAIL + ": Immune to landing on 0 once!");
+            PowerUps.gainImmunity(player);
         } else if (similarity >= 80) {
             description = "Strong Spell (" + String.format("%.1f", similarity) + "%)! \n\n" + player.getName() + " hand out 3 drinks!";
             player.incrementDrinksHandedOutByWitch(3);
@@ -709,7 +709,7 @@ public class ActiveAbilities extends ButtonUtilsActivity {
             currentPlayer.incrementDrinksHandedOutByWitch(3);
         } else {
             description = "GODLIKE BREW! (Score: " + score + ")!\n\n" + currentPlayer.getName() + " is immune to landing on 0 once!";
-            PowerUps.gainPowerUp(currentPlayer, PowerUps.GET_OUT_OF_JAIL + ": Immune to landing on 0 once!");
+            PowerUps.gainImmunity(currentPlayer);
         }
         activity.mainActivityDialog.showDialog("Witch's Active!", description, R.layout.game_main_dialog, R.id.class_textview, R.id.description_textview, null);
     }
