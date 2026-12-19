@@ -92,8 +92,8 @@ public class SettingsMenu extends ButtonUtilsActivity {
 
         AlertDialog dialog = createDialog(v);
         dialog.setOnDismissListener(d -> {
-            store.setPlayerWildCardCount(safeParseInt(editWildcards));
-            store.setTotalDrinkAmount(safeParseInt(editDrinks));
+            store.setPlayerWildCardCount(parseIntOr(editWildcards, store.playerWildCardCount()));
+            store.setTotalDrinkAmount(parseIntOr(editDrinks, store.totalDrinkAmount()));
         });
         dialog.show();
     }
@@ -307,11 +307,11 @@ public class SettingsMenu extends ButtonUtilsActivity {
         }
     }
 
-    private int safeParseInt(EditText et) {
+    private int parseIntOr(EditText et, int fallback) {
         try {
             return Integer.parseInt(et.getText().toString().trim());
         } catch (Exception e) {
-            return 0;
+            return fallback;
         }
     }
 

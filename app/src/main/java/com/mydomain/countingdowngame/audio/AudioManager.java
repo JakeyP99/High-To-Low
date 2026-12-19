@@ -142,16 +142,18 @@ public class AudioManager {
         if (mediaPlayer != null && context != null) {
             if (mediaPlayer.isPlaying()) {
                 mediaPlayer.stop();
-
             }
+            mediaPlayer.release();
             currentSongIndex = (currentSongIndex + 1) % backgroundMusicList.size();
             int soundResourceId = backgroundMusicList.get(currentSongIndex);
             mediaPlayer = MediaPlayer.create(context, soundResourceId);
             if (mediaPlayer != null) {
                 mediaPlayer.setOnCompletionListener(onCompletionListener);
                 mediaPlayer.start();
+                isPlaying = true;
                 Log.d("TAG", "Play NextSong");
             } else {
+                isPlaying = false;
                 Log.e("AudioManager", "Failed to create MediaPlayer");
             }
         } else {

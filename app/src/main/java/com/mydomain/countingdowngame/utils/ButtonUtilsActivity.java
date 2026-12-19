@@ -61,7 +61,8 @@ public abstract class ButtonUtilsActivity extends AppCompatActivity {
     }
 
     public void gotoNumberChoice() {
-        startActivity(getIntentForClass(NumberChoice.class));
+        // Return to the existing screen so finished games don't pile up behind each replay
+        startActivity(getIntentForClass(NumberChoice.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
     }
 
     public void gotoInstructions() {
@@ -83,7 +84,7 @@ public abstract class ButtonUtilsActivity extends AppCompatActivity {
     }
 
     public void gotoPlayerChoice() {
-        startActivity(getIntentForClass(PlayerChoice.class));
+        startActivity(getIntentForClass(PlayerChoice.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
     }
     //-----------------------------------------------------Sound Functionality---------------------------------------------------//
 

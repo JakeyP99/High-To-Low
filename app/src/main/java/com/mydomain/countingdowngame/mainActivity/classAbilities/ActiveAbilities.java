@@ -540,7 +540,7 @@ public class ActiveAbilities extends ButtonUtilsActivity {
             player.incrementDrinksHandedOutByWitch(3);
         } else if (percentageOff <= 10) {
             description = "Not bad (Within 10%)! Correct was " + correctAnswer + ".\n\n" + player.getName() + " hand out 2 drinks!";
-            player.incrementDrinksHandedOutByWitch(1);
+            player.incrementDrinksHandedOutByWitch(2);
         } else if (percentageOff <= 20) {
             description = "Not bad (Within 20%)! Correct was " + correctAnswer + ".\n\n" + player.getName() + " hand out 1 drink!";
             player.incrementDrinksHandedOutByWitch(1);

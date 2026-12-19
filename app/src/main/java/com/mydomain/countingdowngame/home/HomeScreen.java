@@ -10,7 +10,6 @@ import com.mydomain.countingdowngame.audio.AudioManager;
 import com.mydomain.countingdowngame.game.Game;
 import com.mydomain.countingdowngame.playerChoice.playerChoiceComplimentary;
 import com.mydomain.countingdowngame.settings.GeneralSettingsLocalStore;
-import com.mydomain.countingdowngame.utils.ButtonUtils;
 
 import com.mydomain.countingdowngame.wildCards.api.RiddleSessionManager;
 import com.mydomain.countingdowngame.wildCards.api.TriviaSessionManager;
@@ -24,14 +23,11 @@ public class HomeScreen extends playerChoiceComplimentary {
     private GifImageView soundGif;
     private GifImageView drinkGif;
     private GifImageView infoGif;
-    private ButtonUtils buttonUtils;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.home_screen_main_activity);
-
-        buttonUtils = new ButtonUtils(this);
 
         initViews();
         setupAudioManagerForMuteButtons(muteGif, soundGif);
@@ -60,14 +56,14 @@ public class HomeScreen extends playerChoiceComplimentary {
         setGameButton(R.id.quickplay, false);
         setGameButton(R.id.playCards, true);
 
-        buttonUtils.setButton(findViewById(R.id.btn_settings), this::gotoSettings);
-        buttonUtils.setButton(findViewById(R.id.button_Statistics), this::gotoStatistics);
-        buttonUtils.setButton(infoGif, this::gotoInstructions);
+        btnUtils.setButton(findViewById(R.id.btn_settings), this::gotoSettings);
+        btnUtils.setButton(findViewById(R.id.button_Statistics), this::gotoStatistics);
+        btnUtils.setButton(infoGif, this::gotoInstructions);
     }
 
     private void setGameButton(int buttonId, boolean playCards) {
         View button = findViewById(buttonId);
-        buttonUtils.setButton(button, () -> {
+        btnUtils.setButton(button, () -> {
             Game.getInstance().setPlayCards(playCards);
             if (playCards) {
                 gotoPlayerChoice();
@@ -89,25 +85,25 @@ public class HomeScreen extends playerChoiceComplimentary {
 
         AlertDialog dialog = builder.setView(dialogView).create();
 
-        buttonUtils.setButton(btnClassic, () -> {
+        btnUtils.setButton(btnClassic, () -> {
             Game.getInstance().setGameMode(Game.GameMode.CLASSIC);
             dialog.dismiss();
             gotoPlayerChoice();
         });
 
-        buttonUtils.setButton(btnHunt, () -> {
+        btnUtils.setButton(btnHunt, () -> {
             Game.getInstance().setGameMode(Game.GameMode.CLASS_HUNT);
             dialog.dismiss();
             gotoPlayerChoice();
         });
 
-        buttonUtils.setButton(btnCrazy, () -> {
+        btnUtils.setButton(btnCrazy, () -> {
             Game.getInstance().setGameMode(Game.GameMode.CRAZY);
             dialog.dismiss();
             gotoPlayerChoice();
         });
 
-        buttonUtils.setButton(btnQuizRun, () -> {
+        btnUtils.setButton(btnQuizRun, () -> {
             Game.getInstance().setGameMode(Game.GameMode.QUIZ_RUN);
             dialog.dismiss();
             gotoPlayerChoice();
@@ -138,8 +134,8 @@ public class HomeScreen extends playerChoiceComplimentary {
         boolean regularSound = settings.shouldPlayRegularSound();
 
         settings.setShouldPlayRegularSound(!regularSound);
-        buttonUtils.playSoundEffects();
-        buttonUtils.vibrateDevice();
+        btnUtils.playSoundEffects();
+        btnUtils.vibrateDevice();
 
         String message = regularSound ? "Burp sound effects activated!" : "Bop sound effects activated!";
 

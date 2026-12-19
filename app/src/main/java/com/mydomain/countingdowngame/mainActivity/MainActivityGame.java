@@ -384,11 +384,11 @@ public class MainActivityGame extends SharedMainActivity {
 
     private void updateCatastropheTurnCounter() {
         if (!catastrophesEnabled || catastrophesManager == null) return;
-        MainActivityCatastrophes.Catastrophe catastrophe = catastrophesManager.deployCatastrophe();
         catastropheTurnCounter++;
         Log.d(TAG, "updateCatastropheTurnCounter: " + catastropheTurnCounter);
         Log.d(TAG, "catastropheLimit: " + catastropheLimit);
         if (catastropheTurnCounter == catastropheLimit) {
+            MainActivityCatastrophes.Catastrophe catastrophe = catastrophesManager.deployCatastrophe();
             Log.d(TAG, "catastropheTurnCounter = " + catastropheLimit);
             switch (catastrophe.getEffect()) {
                 case 1:

@@ -162,7 +162,7 @@ public class SharedMainActivity extends ButtonUtilsActivity {
             } else if (charCount <= 110) {
                 textSize = 22;
             } else {
-                textSize = 27;
+                textSize = 20;
             }
             return textSize;
         }

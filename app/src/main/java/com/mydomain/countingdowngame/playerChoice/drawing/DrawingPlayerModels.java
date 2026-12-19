@@ -3,7 +3,6 @@ package com.mydomain.countingdowngame.playerChoice.drawing;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.Bundle;
-import android.util.Base64;
 import android.util.Log;
 import android.widget.Button;
 import android.widget.SeekBar;
@@ -11,7 +10,11 @@ import android.widget.SeekBar;
 import com.mydomain.countingdowngame.R;
 import com.mydomain.countingdowngame.utils.ButtonUtilsActivity;
 
-import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+
+import io.github.muddz.styleabletoast.StyleableToast;
 
 import yuku.ambilwarna.AmbilWarnaDialog;
 
@@ -23,6 +26,7 @@ public class DrawingPlayerModels extends ButtonUtilsActivity {
     private Button eraserButton;
     private SeekBar penSizeSeekBar;
     private int currentColor;
+    public static final String EXTRA_DRAWING_PATH = "drawingPath";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -82,10 +86,19 @@ public class DrawingPlayerModels extends ButtonUtilsActivity {
 
     private void saveDrawing() {
         Bitmap drawnBitmap = drawingView.getDrawingBitmap();
-        String drawnBitmapString = convertBitmapToString(drawnBitmap);
+
+        // Pass a file path, as a detailed drawing can be too large to send in an Intent
+        File file = new File(getCacheDir(), "drawing.png");
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            drawnBitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
+        } catch (IOException e) {
+            Log.e("DrawingPlayerModels", "Failed to save drawing", e);
+            StyleableToast.makeText(this, "Couldn't save your drawing.", R.style.newToast).show();
+            return;
+        }
 
         Intent intent = new Intent();
-        intent.putExtra("drawnBitmap", drawnBitmapString);
+        intent.putExtra(EXTRA_DRAWING_PATH, file.getAbsolutePath());
         setResult(RESULT_OK, intent);
         finish();
     }
@@ -157,14 +170,5 @@ public class DrawingPlayerModels extends ButtonUtilsActivity {
                 ", Ratio: " + progressRatio + ", EraserSize: " + calculatedSize);
 
         return calculatedSize;
-    }
-
-
-    //-----------------------------------------------------Convert to bitmap Functionality---------------------------------------------------//
-    private String convertBitmapToString(Bitmap bitmap) {
-        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, byteArrayOutputStream);
-        byte[] byteArray = byteArrayOutputStream.toByteArray();
-        return Base64.encodeToString(byteArray, Base64.DEFAULT);
     }
 }

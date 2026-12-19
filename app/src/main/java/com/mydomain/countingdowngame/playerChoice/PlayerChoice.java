@@ -1,6 +1,7 @@
 package com.mydomain.countingdowngame.playerChoice;
 
 import android.Manifest;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -111,10 +112,12 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
 
     public void onPlayerClick(int position) {
         Player player = playerList.get(position);
+        int nextSelectionOrder = getNextSelectionOrder();
         player.setSelected(!player.isSelected());
 
         if (player.isSelected()) {
-            player.setSelectionOrder(++selectedPlayerCount);
+            selectedPlayerCount++;
+            player.setSelectionOrder(nextSelectionOrder);
             player.setClassChoice(null); // Clear any previous class choice when selecting
             if (!Game.getInstance().isPlayCards() && Game.getInstance().getGameMode() == Game.GameMode.CLASSIC) {
                 chooseClass(position);
@@ -127,6 +130,15 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
         }
 
         playerListAdapter.notifyItemChanged(position);
+    }
+
+    // Based on the highest order in use, as the player count repeats after a deselection
+    private int getNextSelectionOrder() {
+        int highest = 0;
+        for (Player player : playerList) {
+            if (player.isSelected()) highest = Math.max(highest, player.getSelectionOrder());
+        }
+        return highest + 1;
     }
 
     @Override
@@ -438,7 +450,11 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
 
     private void captureImage() {
         Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-        startActivityForResult(intent, REQUEST_IMAGE_PICK);
+        try {
+            startActivityForResult(intent, REQUEST_IMAGE_PICK);
+        } catch (ActivityNotFoundException e) {
+            StyleableToast.makeText(this, "No camera app found. Try drawing instead!", R.style.newToast).show();
+        }
     }
 
     private Bitmap flipBitmap(Bitmap bitmap) {
@@ -454,11 +470,6 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
         return Base64.encodeToString(byteArray, Base64.DEFAULT);
     }
 
-    private Bitmap convertStringToBitmap(String bitmapString) {
-        byte[] decodedString = Base64.decode(bitmapString, Base64.DEFAULT);
-        return BitmapFactory.decodeByteArray(decodedString, 0, decodedString.length);
-    }
-
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -471,8 +482,11 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
                 showNameInputDialog(rotatedBitmap);
             }
         } else if (requestCode == REQUEST_DRAW && resultCode == RESULT_OK && data != null) {
-            String drawnBitmapString = data.getStringExtra("drawnBitmap");
-            Bitmap drawnBitmap = convertStringToBitmap(drawnBitmapString);
+            Bitmap drawnBitmap = BitmapFactory.decodeFile(data.getStringExtra(DrawingPlayerModels.EXTRA_DRAWING_PATH));
+            if (drawnBitmap == null) {
+                StyleableToast.makeText(this, "Couldn't load your drawing.", R.style.newToast).show();
+                return;
+            }
             if (editingPlayer != null) {
                 updatePlayerPhoto(editingPlayer, drawnBitmap);
             } else {

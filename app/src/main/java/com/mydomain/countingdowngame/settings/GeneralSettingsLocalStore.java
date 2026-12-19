@@ -100,7 +100,7 @@ public class GeneralSettingsLocalStore {
     }
 
     public int totalDrinkAmount() {
-        return getIntPreference("totalDrinkAmount", 5);
+        return Math.max(1, getIntPreference("totalDrinkAmount", 5));
     }
 
     public void setTotalDrinkAmount(int value) {

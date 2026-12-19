@@ -191,19 +191,23 @@ public class PowerUps {
 
         if (allNothing != null) {
             String finalAllNothing = allNothing;
-            showAllOrNothingDialog(() -> {
+            // Split the Pain still applies whether or not the player takes the risk
+            Runnable continueLosing = () -> {
                 player.usePowerUp(finalAllNothing);
                 checkSplitThePain(player, onEndGame);
-            }, () -> {
-                player.usePowerUp(finalAllNothing);
-                onEndGame.run();
-            });
+            };
+            showAllOrNothingDialog(continueLosing, continueLosing);
         } else {
             checkSplitThePain(player, onEndGame);
         }
     }
 
     private static void checkSplitThePain(Player player, Runnable onEndGame) {
+        if (MainActivityGame.drinkNumberCounterInt == 0) {
+            onEndGame.run(); // No drinks to split
+            return;
+        }
+
         String splitPain = null;
         for (String p : player.getPowerUps()) {
             if (getPowerUpType(p).equals(SPLIT_THE_PAIN)) {
