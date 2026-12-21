@@ -24,7 +24,7 @@ After finishing a change, always run `./gradlew showGallery` to put it on Jake's
 - Roulette uses the same screen but asks "How many chambers?" with buttons for 2 to 9. Each player always gets 1 bullet.
 - Game screen: the round roll button is a glass holding the drinks in play. It fills as drinks are added, sloshes on a roll,
   tips when the phone is tilted and cracks and smashes when someone hits 0 (`ShatterView`), or mends if they are saved.
-  Get Out of Jail Free is always shown being used (`JailCard`): it flies from beside the name and is stamped "SAVED!". Its ring stays still and only spins during a roll.
+  Get Out of Jail Free is always shown being used (`JailCard`): it flies from beside the name to where the glass was. No "Saved" text on it. Its ring stays still and only spins during a roll.
   The number beats like a heart from about 30 down. Rolls slam down and hold before the turn passes, longer when tense,
   with short callouts for memorable rolls ("Phew!", "Timber!"). The next player waits beside the current one and swoops in.
   Wildcards and ability are two cards at the bottom, with count and cooldown badges.

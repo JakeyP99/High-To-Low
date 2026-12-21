@@ -495,18 +495,5 @@
             android:layout_marginBottom="22dp"
             android:text="Get Out of\nJail Free"
             android:textSize="23sp" />
-
-        <TextView
-            android:id="@+id/jailStamp"
-            style="@style/PopupText"
-            android:layout_width="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginBottom="26dp"
-            android:background="@drawable/jail_stamp"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="4dp"
-            android:rotation="-14"
-            android:text="SAVED!"
-            android:textSize="32sp" />
     </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
