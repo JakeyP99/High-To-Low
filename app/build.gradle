@@ -19,6 +19,12 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.debug
         }
+        // A separate app that lists every screen and popup, see src/gallery
+        gallery {
+            initWith debug
+            applicationIdSuffix ".gallery"
+            matchingFallbacks = ['debug']
+        }
     }
 
     testOptions {
@@ -89,4 +95,11 @@ dependencies {
     // Retrofit for API calls
     implementation libs.retrofit
     implementation libs.converter.gson
+}
+
+// Installs the Screen Gallery on the connected phone and opens it
+tasks.register('showGallery', Exec) {
+    dependsOn 'installGallery'
+    executable androidComponents.sdkComponents.adb.get().asFile.path
+    args 'shell', 'am', 'start', '-n', 'com.mydomain.countingdowngame.gallery/com.mydomain.countingdowngame.gallery.ScreenGallery'
 }

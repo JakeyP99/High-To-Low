@@ -270,7 +270,7 @@ public class SettingsMenu extends ButtonUtilsActivity {
     }
 
     private AlertDialog createDialog(View v) {
-        return new AlertDialog.Builder(this, R.style.CustomAlertDialogTheme)
+        return new AlertDialog.Builder(this, R.style.GamePopupTheme)
                 .setView(v)
                 .create();
     }

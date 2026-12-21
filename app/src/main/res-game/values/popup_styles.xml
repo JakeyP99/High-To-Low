@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="PopupFrame">
+        <attr name="popupIcon" format="reference" />
+        <attr name="popupFlip" format="boolean" />
+        <attr name="popupDanger" format="boolean" />
+    </declare-styleable>
+
+    <!-- PopupFrame draws the card, so the window behind it is empty and lets the card use the full width -->
+    <style name="GamePopupTheme" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowMinWidthMinor">100%</item>
+        <item name="android:windowMinWidthMajor">60%</item>
+    </style>
+
+    <style name="PopupText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/viga</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/bluedark</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <style name="PopupTitle" parent="PopupText">
+        <item name="android:textSize">28sp</item>
+    </style>
+
+    <style name="PopupButton" parent="PopupText">
+        <item name="android:layout_width">180dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:background">@drawable/mode_card</item>
+    </style>
+
+    <!-- One of a row of buttons sharing the width -->
+    <style name="PopupChoice" parent="PopupText">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:background">@drawable/mode_card</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+
+    <style name="PokerChip" parent="PopupText">
+        <item name="android:layout_width">46dp</item>
+        <item name="android:layout_height">46dp</item>
+        <item name="android:background">@drawable/poker_chip</item>
+        <item name="android:textColor">@color/poker_chip_text</item>
+    </style>
+</resources>

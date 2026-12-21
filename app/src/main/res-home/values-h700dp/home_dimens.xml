@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Normal and tall phones -->
+    <dimen name="home_wheel_size">220dp</dimen>
+    <dimen name="home_wheel_gap">28dp</dimen>
+</resources>

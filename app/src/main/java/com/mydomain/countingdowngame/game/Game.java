@@ -209,6 +209,19 @@ public class Game {
         playerUsedWildcards = didPlayerUseWildcard;
     }
 
+    /**
+     * Who plays after this turn, following the same rules as nextPlayer().
+     */
+    public Player getUpcomingPlayer() {
+        Player currentPlayer = getCurrentPlayer();
+        if (currentPlayer == null) return null;
+
+        Integer extraTurns = repeatingTurnsMap.get(currentPlayer);
+        if (extraTurns != null && extraTurns > 0) return currentPlayer;
+        int step = reverseOrder ? -1 : 1;
+        return players.get((currentPlayerId + step + players.size()) % players.size());
+    }
+
     public void nextPlayer() {
 
         Player currentPlayer = getCurrentPlayer();

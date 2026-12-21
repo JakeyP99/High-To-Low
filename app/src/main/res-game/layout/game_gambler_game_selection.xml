@@ -1,217 +1,140 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.mydomain.countingdowngame.utils.PopupFrame xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/rounded_background"
-    android:orientation="vertical"
-    android:padding="24dp">
+    android:clipChildren="false"
+    android:padding="16dp"
+    app:popupIcon="@drawable/slotmachine">
 
-    <!-- Header Section -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:fontFamily="@font/viga"
-        android:paddingTop="10dp"
-        android:text="Gambler's Choice"
-        android:textAlignment="center"
-        android:textColor="@color/bluedark"
-        android:textSize="32sp" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="2dp"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginVertical="12dp"
-        android:alpha="0.1"
-        android:background="@color/bluedark" />
+    <include layout="@layout/game_gambler_players" />
 
     <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:fontFamily="@font/viga"
-        android:text="Set Your Bet (1-5 Drinks)"
-        android:textColor="@color/bluedark"
-        android:textSize="18sp" />
+        android:id="@+id/bet_text"
+        style="@style/PopupTitle"
+        android:layout_marginTop="14dp" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="10dp"
+        android:clipChildren="false"
         android:gravity="center"
         android:orientation="horizontal">
 
-        <Button
+        <TextView
             android:id="@+id/btn_bet_1"
-            android:layout_width="45dp"
-            android:layout_height="45dp"
-            android:background="@drawable/outlineforbutton"
-            android:fontFamily="@font/viga"
-            android:text="1"
-            android:textColor="@color/bluedark" />
+            style="@style/PokerChip"
+            android:layout_marginHorizontal="4dp"
+            android:text="1" />
 
-        <Button
+        <TextView
             android:id="@+id/btn_bet_2"
-            android:layout_width="45dp"
-            android:layout_height="45dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/outlineforbutton"
-            android:fontFamily="@font/viga"
-            android:text="2"
-            android:textColor="@color/bluedark" />
+            style="@style/PokerChip"
+            android:layout_marginHorizontal="4dp"
+            android:text="2" />
 
-        <Button
+        <TextView
             android:id="@+id/btn_bet_3"
-            android:layout_width="45dp"
-            android:layout_height="45dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/outlineforbutton"
-            android:fontFamily="@font/viga"
-            android:text="3"
-            android:textColor="@color/bluedark" />
+            style="@style/PokerChip"
+            android:layout_marginHorizontal="4dp"
+            android:text="3" />
 
-        <Button
+        <TextView
             android:id="@+id/btn_bet_4"
-            android:layout_width="45dp"
-            android:layout_height="45dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/outlineforbutton"
-            android:fontFamily="@font/viga"
-            android:text="4"
-            android:textColor="@color/bluedark" />
+            style="@style/PokerChip"
+            android:layout_marginHorizontal="4dp"
+            android:text="4" />
 
-        <Button
+        <TextView
             android:id="@+id/btn_bet_5"
-            android:layout_width="45dp"
-            android:layout_height="45dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/outlineforbutton"
-            android:fontFamily="@font/viga"
-            android:text="5"
-            android:textColor="@color/bluedark" />
+            style="@style/PokerChip"
+            android:layout_marginHorizontal="4dp"
+            android:text="5" />
     </LinearLayout>
 
-    <TextView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginTop="16dp"
-        android:fontFamily="@font/viga"
-        android:text="Choose Your Game"
-        android:textColor="@color/bluedark"
-        android:textSize="18sp" />
+        android:layout_marginTop="20dp"
+        android:orientation="horizontal">
 
-    <!-- Game 1: High Card Duel -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/btn_high_card"
-        android:layout_width="match_parent"
-        android:layout_height="80dp"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/outlineforbutton"
-        android:clickable="true"
-        android:focusable="true"
-        android:padding="12dp">
-
-        <ImageView
-            android:id="@+id/iconHighCard"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:src="@drawable/cards"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/textHighCard"
+        <LinearLayout
+            android:id="@+id/btn_high_card"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:fontFamily="@font/viga"
-            android:text="High Card Duel"
-            android:textColor="@color/bluedark"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/iconHighCard"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:layout_height="118dp"
+            android:layout_marginHorizontal="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/mode_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="6dp">
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            <ImageView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/cards" />
 
-    <!-- Game 2: The Odds -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/btn_the_odds"
-        android:layout_width="match_parent"
-        android:layout_height="80dp"
-        android:layout_marginTop="12dp"
-        android:background="@drawable/outlineforbutton"
-        android:clickable="true"
-        android:focusable="true"
-        android:padding="12dp">
+            <TextView
+                style="@style/PopupText"
+                android:layout_marginTop="6dp"
+                android:text="High Card Duel"
+                android:textSize="15sp" />
+        </LinearLayout>
 
-        <ImageView
-            android:id="@+id/iconTheOdds"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:src="@drawable/higherorlower"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/textTheOdds"
+        <LinearLayout
+            android:id="@+id/btn_the_odds"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:fontFamily="@font/viga"
-            android:text="Higher or Lower"
-            android:textColor="@color/bluedark"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/iconTheOdds"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:layout_height="118dp"
+            android:layout_marginHorizontal="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/mode_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="6dp">
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            <ImageView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/higherorlower" />
 
-    <!-- Game 3: Red or Black -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/btn_red_black"
-        android:layout_width="match_parent"
-        android:layout_height="80dp"
-        android:layout_marginTop="12dp"
-        android:background="@drawable/outlineforbutton"
-        android:clickable="true"
-        android:focusable="true"
-        android:padding="12dp">
+            <TextView
+                style="@style/PopupText"
+                android:layout_marginTop="6dp"
+                android:text="Higher or Lower"
+                android:textSize="15sp" />
+        </LinearLayout>
 
-        <pl.droidsonroids.gif.GifImageView
-            android:id="@+id/iconRedBlack"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:src="@drawable/redcard"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/textRedBlack"
+        <LinearLayout
+            android:id="@+id/btn_red_black"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:fontFamily="@font/viga"
-            android:text="Red or Black"
-            android:textColor="@color/bluedark"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/iconRedBlack"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:layout_height="118dp"
+            android:layout_marginHorizontal="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/mode_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="6dp">
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            <ImageView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/redcard" />
 
-</LinearLayout>
+            <TextView
+                style="@style/PopupText"
+                android:layout_marginTop="6dp"
+                android:text="Red or Black"
+                android:textSize="15sp" />
+        </LinearLayout>
+    </LinearLayout>
+</com.mydomain.countingdowngame.utils.PopupFrame>

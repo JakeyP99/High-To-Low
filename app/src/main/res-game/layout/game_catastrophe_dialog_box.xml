@@ -1,49 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.mydomain.countingdowngame.utils.PopupFrame xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    app:cardCornerRadius="20dp"
-    >
+    android:gravity="center"
+    android:minHeight="290dp"
+    android:padding="22dp"
+    app:popupDanger="true"
+    app:popupIcon="@drawable/tornado">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="400dp"
-        android:background="@color/redtransparent"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="20dp">
+    <TextView
+        android:id="@+id/catastrophe_dialogbox_textview"
+        style="@style/PopupTitle"
+        android:text="Catastrophe!" />
 
-        <TextView
-            android:id="@+id/catastrophe_dialogbox_textview"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:fontFamily="@font/viga"
-            android:paddingTop="10dp"
-            android:text="Catastrophe!"
-            android:textAlignment="center"
-            android:textColor="@color/bluedark"
-            android:textSize="45sp" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="2dp"
-            android:layout_marginStart="20dp"
-            android:layout_marginEnd="20dp"
-            android:alpha="0.2"
-            android:background="@color/bluedark" />
-
-        <TextView
-            android:id="@+id/dialogbox_textview"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:fontFamily="@font/viga"
-            android:gravity="center"
-            android:text="Test"
-            android:textAlignment="center"
-            android:textColor="@color/bluedark"
-            android:textSize="28sp" />
-    </LinearLayout>
-</androidx.cardview.widget.CardView>
+    <TextView
+        android:id="@+id/dialogbox_textview"
+        style="@style/PopupText"
+        android:layout_marginTop="12dp"
+        android:textSize="24sp" />
+</com.mydomain.countingdowngame.utils.PopupFrame>

@@ -2,206 +2,319 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@android:color/white"
-    android:id="@+id/root"
-    tools:context=".mainActivity.MainActivityGame"
-    android:fitsSystemWindows="true">
+    android:fitsSystemWindows="true"
+    tools:context=".mainActivity.MainActivityGame">
 
-
-<androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guidelineCenter"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.50121653" />
-
-
-
-    <pl.droidsonroids.gif.GifImageView
-        android:id="@+id/soundGif"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_centerHorizontal="true"
-        android:background="@android:color/transparent"
-        android:src="@drawable/sound"
-        android:visibility="visible"
-        app:layout_constraintBottom_toBottomOf="parent"
+    <ImageButton
+        android:id="@+id/btnMenu"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="8dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Menu"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.95"
-        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.01" />
+        app:srcCompat="@drawable/menu_icon" />
 
-    <pl.droidsonroids.gif.GifImageView
-        android:id="@+id/muteGif"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:src="@drawable/mute"
-        android:visibility="invisible"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.95"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.01" />
-
-    <pl.droidsonroids.gif.GifImageView
-        android:id="@+id/informationGif"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_centerHorizontal="true"
-        android:background="@android:color/transparent"
-        android:src="@drawable/info"
-        android:visibility="visible"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.80"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.01"
-        app:loopCount="1" />
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/btnWild"
-        android:layout_width="320dp"
-        android:layout_height="70dp"
-        android:background="@drawable/outlineforbutton"
-        android:clickable="true"
-        android:focusable="true"
-        android:paddingEnd="12dp"
-        app:layout_constraintBottom_toTopOf="@+id/btnClassAbility"
+    <FrameLayout
+        android:id="@+id/playerPhotoFrame"
+        android:layout_width="116dp"
+        android:layout_height="96dp"
+        android:layout_marginTop="@dimen/player_photo_top"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/btnGenerate"
-        app:layout_constraintVertical_bias="0.49">
-
-        <ImageView
-            android:id="@+id/iconWild"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="16dp"
-            android:src="@drawable/playingcards"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/labelWild"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:fontFamily="@font/viga"
-            android:text="Wild Cards"
-            android:textColor="@color/bluedark"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toTopOf="@+id/textWildCount"
-            app:layout_constraintStart_toEndOf="@id/iconWild"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_chainStyle="packed" />
-
-        <TextView
-            android:id="@+id/textWildCount"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:alpha="0.7"
-            android:fontFamily="@font/viga"
-            android:text="0"
-            android:textColor="@color/bluedark"
-            android:textSize="20sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="@id/labelWild"
-            app:layout_constraintTop_toBottomOf="@id/labelWild" />
-
-        <ImageView
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:alpha="0.3"
-            android:src="@drawable/arrow_right"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/btnClassAbility"
-        android:layout_width="320dp"
-        android:layout_height="70dp"
-        android:background="@drawable/outlineforbutton"
-        android:clickable="true"
-        android:focusable="true"
-        android:paddingEnd="12dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.505"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/btnWild"
-        app:layout_constraintVertical_bias="0.8">
+        app:layout_constraintTop_toTopOf="parent">
 
         <de.hdodenhof.circleimageview.CircleImageView
-            android:id="@+id/iconAbility"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="16dp"
+            android:id="@+id/playerImage"
+            android:layout_width="92dp"
+            android:layout_height="92dp"
+            android:layout_gravity="top|center_horizontal"
             android:src="@drawable/wine"
             app:civ_border_color="@color/bluedark"
-            app:civ_border_width="1dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/labelAbilityTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="8dp"
-            android:fontFamily="@font/viga"
-            android:maxLines="1"
-            android:text="Force Turn Repeat"
-            android:textColor="@color/bluedark"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toTopOf="@+id/labelAbilityDesc"
-            app:layout_constraintEnd_toStartOf="@id/arrowAbility"
-            app:layout_constraintStart_toEndOf="@id/iconAbility"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_chainStyle="packed" />
-
-        <TextView
-            android:id="@+id/labelAbilityDesc"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:alpha="0.7"
-            android:ellipsize="marquee"
-            android:focusable="true"
-            android:focusableInTouchMode="true"
-            android:fontFamily="@font/viga"
-            android:marqueeRepeatLimit="marquee_forever"
-            android:scrollHorizontally="true"
-            android:singleLine="true"
-            android:text="Tap to use your ability, this might have"
-            android:textColor="@color/bluedark"
-            android:textSize="15sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="@id/labelAbilityTitle"
-            app:layout_constraintStart_toStartOf="@id/labelAbilityTitle"
-            app:layout_constraintTop_toBottomOf="@id/labelAbilityTitle" />
+            app:civ_border_width="3dp" />
 
         <ImageView
-            android:id="@+id/arrowAbility"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:alpha="0.3"
-            android:src="@drawable/arrow_right"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:id="@+id/classBadge"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:layout_gravity="bottom|start"
+            android:background="@drawable/class_badge"
+            android:padding="8dp" />
+    </FrameLayout>
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    <LinearLayout
+        android:id="@+id/nextPlayerLayout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:visibility="invisible"
+        app:layout_constraintBottom_toBottomOf="@id/playerPhotoFrame"
+        app:layout_constraintStart_toEndOf="@id/playerPhotoFrame">
+
+        <de.hdodenhof.circleimageview.CircleImageView
+            android:id="@+id/nextPlayerImage"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:importantForAccessibility="no"
+            app:civ_border_color="#66021457"
+            app:civ_border_width="1.5dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:alpha="0.7"
+            android:fontFamily="@font/viga"
+            android:includeFontPadding="false"
+            android:text="Next"
+            android:textColor="@color/bluedark"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/player_name_layout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintBottom_toTopOf="@id/btnGenerate"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/playerPhotoFrame">
+
+        <pl.droidsonroids.gif.GifImageView
+            android:id="@+id/powerup_left"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
+            android:layout_marginEnd="8dp"
+            android:src="@drawable/helmet"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/textView_Number_Turn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/viga"
+            android:gravity="center"
+            android:maxLines="2"
+            android:textColor="@color/bluedark"
+            android:textSize="30sp"
+            tools:text="Jake has 1 Turn" />
+
+        <pl.droidsonroids.gif.GifImageView
+            android:id="@+id/powerup_right"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
+            android:layout_marginStart="8dp"
+            android:src="@drawable/helmet"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Class Hunt and Crazy scroll their numbers inside the ring -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rouletteRecyclerView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_margin="@dimen/roulette_inset"
+        android:background="@drawable/roulette_window"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/btnGenerate"
+        app:layout_constraintEnd_toEndOf="@id/btnGenerate"
+        app:layout_constraintStart_toStartOf="@id/btnGenerate"
+        app:layout_constraintTop_toTopOf="@id/btnGenerate" />
+
+    <com.mydomain.countingdowngame.mainActivity.RollButtonView
+        android:id="@+id/btnGenerate"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginHorizontal="10dp"
+        android:layout_marginTop="@dimen/turn_text_space"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/roll_button"
+        android:contentDescription="Roll"
+        app:layout_constraintBottom_toTopOf="@id/actionCards"
+        app:layout_constraintDimensionRatio="1:1"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHeight_max="310dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/playerPhotoFrame"
+        app:layout_constraintWidth_max="310dp" />
+
+    <TextView
+        android:id="@+id/textView_NumberText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/viga"
+        android:includeFontPadding="false"
+        android:textColor="@color/bluedark"
+        app:layout_constraintBottom_toBottomOf="@id/btnGenerate"
+        app:layout_constraintEnd_toEndOf="@id/btnGenerate"
+        app:layout_constraintStart_toStartOf="@id/btnGenerate"
+        app:layout_constraintTop_toTopOf="@id/btnGenerate" />
+
+    <TextView
+        android:id="@+id/textView_numberCounter"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/viga"
+        android:textColor="@color/bluedark"
+        android:textSize="21sp"
+        app:layout_constraintBottom_toBottomOf="@id/btnGenerate"
+        app:layout_constraintEnd_toEndOf="@id/btnGenerate"
+        app:layout_constraintStart_toStartOf="@id/btnGenerate"
+        app:layout_constraintTop_toTopOf="@id/btnGenerate"
+        app:layout_constraintVertical_bias="0.82"
+        tools:text="10 Drinks" />
+
+    <TextView
+        android:id="@+id/calloutText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:alpha="0"
+        android:fontFamily="@font/viga"
+        android:textColor="@color/bluedark"
+        android:textSize="26sp"
+        app:layout_constraintBottom_toBottomOf="@id/btnGenerate"
+        app:layout_constraintEnd_toEndOf="@id/btnGenerate"
+        app:layout_constraintStart_toStartOf="@id/btnGenerate"
+        app:layout_constraintTop_toTopOf="@id/btnGenerate"
+        app:layout_constraintVertical_bias="0.17"
+        tools:text="Phew!" />
+
+    <LinearLayout
+        android:id="@+id/actionCards"
+        android:layout_width="match_parent"
+        android:layout_height="112dp"
+        android:layout_marginBottom="14dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <FrameLayout
+            android:id="@+id/btnWild"
+            android:layout_width="140dp"
+            android:layout_height="match_parent"
+            android:layout_marginHorizontal="6dp"
+            android:background="@drawable/mode_card"
+            android:clickable="true"
+            android:focusable="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="10dp">
+
+                <ImageView
+                    android:id="@+id/iconWild"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/playingcards" />
+
+                <TextView
+                    android:id="@+id/labelWild"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/viga"
+                    android:gravity="center"
+                    android:maxLines="2"
+                    android:text="Wild Cards"
+                    android:textColor="@color/bluedark"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/textWildCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
+                android:layout_margin="8dp"
+                android:background="@drawable/class_cooldown"
+                android:fontFamily="@font/viga"
+                android:gravity="center"
+                android:minWidth="22dp"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:textColor="@color/white"
+                android:textSize="13sp" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/btnClassAbility"
+            android:layout_width="140dp"
+            android:layout_height="match_parent"
+            android:layout_marginHorizontal="6dp"
+            android:background="@drawable/mode_card"
+            android:clickable="true"
+            android:focusable="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="10dp">
+
+                <de.hdodenhof.circleimageview.CircleImageView
+                    android:id="@+id/iconAbility"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/wine" />
+
+                <TextView
+                    android:id="@+id/labelAbilityTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/viga"
+                    android:gravity="center"
+                    android:maxLines="2"
+                    android:textColor="@color/bluedark"
+                    android:textSize="15sp"
+                    tools:text="Force turn repeat" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/labelAbilityCooldown"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
+                android:layout_margin="8dp"
+                android:background="@drawable/class_cooldown"
+                android:fontFamily="@font/viga"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/textView_WildText"
+        android:layout_width="match_parent"
+        android:layout_height="300dp"
+        android:layout_margin="20dp"
+        android:fontFamily="@font/viga"
+        android:gravity="center"
+        android:textColor="@color/bluedark"
+        android:textSize="15sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <Button
         android:id="@+id/btnBackWildCard"
@@ -214,152 +327,126 @@
         android:textColor="@color/bluedark"
         android:textSize="25sp"
         android:visibility="invisible"
-        app:layout_constraintBottom_toTopOf="@+id/btnClassAbility"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/btnGenerate"
-        app:layout_constraintVertical_bias="0.5"
         tools:ignore="TextSizeCheck" />
-
-    <LinearLayout
-        android:id="@+id/player_name_layout"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        app:layout_constraintBottom_toTopOf="@+id/textView_numberCounter"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/playerImage"
-        app:layout_constraintVertical_bias="0.82">
-
-        <pl.droidsonroids.gif.GifImageView
-            android:id="@+id/powerup_left"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
-            android:layout_marginEnd="8dp"
-            android:visibility="gone"
-            android:src="@drawable/helmet" />
-
-        <TextView
-            android:id="@+id/textView_Number_Turn"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/viga"
-            android:text="This is super long text omg"
-            android:gravity="center"
-            android:textColor="@color/bluedark"
-            android:textSize="35sp" />
-
-        <pl.droidsonroids.gif.GifImageView
-            android:id="@+id/powerup_right"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
-            android:layout_marginStart="8dp"
-            android:visibility="gone"
-            android:src="@drawable/helmet" />
-
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/textView_numberCounter"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="10 drinks"
-        android:textColor="@color/bluedark"
-        android:textSize="30sp"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toTopOf="@+id/btnGenerate"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/player_name_layout"
-        app:layout_constraintVertical_bias="0.5" />
-
-    <TextView
-        android:id="@+id/textView_WildText"
+    <FrameLayout
+        android:id="@+id/gameMenu"
         android:layout_width="match_parent"
-        android:layout_height="300dp"
-        android:layout_centerHorizontal="true"
-        android:layout_margin="20sp"
-        android:fontFamily="@font/viga"
-        android:gravity="center"
-        android:text=""
-        android:textAlignment="center"
-        android:textAppearance="@style/TextAppearance.AppCompat.Display2"
-        android:textColor="@color/bluedark"
-        android:textSize="15sp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.6"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.39" />
+        android:layout_height="match_parent"
+        android:clickable="true"
+        android:elevation="8dp"
+        android:focusable="true"
+        android:visibility="gone">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rouletteRecyclerView"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:orientation="horizontal"
-        android:visibility="gone"
-        android:foregroundGravity="center"
-        app:layout_constraintTop_toTopOf="@id/btnGenerate"
-        app:layout_constraintBottom_toBottomOf="@id/btnGenerate"
-        app:layout_constraintStart_toStartOf="@id/btnGenerate"
-        app:layout_constraintEnd_toEndOf="@id/btnGenerate" />
+        <LinearLayout
+            android:id="@+id/gameMenuCard"
+            android:layout_width="210dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="56dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/menu_card"
+            android:clipToOutline="true"
+            android:orientation="vertical"
+            android:paddingVertical="8dp">
 
-    <Button
-        android:id="@+id/btnGenerate"
-        android:layout_width="290dp"
-        android:layout_height="220dp"
-        android:background="@drawable/outlineforbutton"
-        android:textColor="@color/bluedark"
-        android:textSize="25sp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.504"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.541" />
+            <LinearLayout
+                android:id="@+id/menuHowToPlay"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
 
-    <TextView
-        android:id="@+id/textView_NumberText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textColor="@color/bluedark"
-        android:textSize="55sp"
-        app:layout_constraintBottom_toBottomOf="@+id/btnGenerate"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/btnGenerate" />
+                <pl.droidsonroids.gif.GifImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/info" />
 
-    <ImageButton
-        android:id="@+id/btnExitGame"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:background="@color/transparent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.05"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.01"
-        app:srcCompat="@android:drawable/ic_menu_close_clear_cancel" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:fontFamily="@font/viga"
+                    android:text="How to play"
+                    android:textColor="@color/bluedark"
+                    android:textSize="19sp" />
+            </LinearLayout>
 
-    <de.hdodenhof.circleimageview.CircleImageView
-        android:id="@+id/playerImage"
-        android:layout_width="110dp"
-        android:layout_height="110dp"
-        android:src="@drawable/wine"
-        app:civ_border_color="@color/bluedarktransparent"
-        app:civ_border_width="3dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.025" />
+            <LinearLayout
+                android:id="@+id/menuMusic"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
 
+                <FrameLayout
+                    android:layout_width="32dp"
+                    android:layout_height="32dp">
 
+                <pl.droidsonroids.gif.GifImageView
+                    android:id="@+id/soundGif"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/sound" />
 
+                <pl.droidsonroids.gif.GifImageView
+                    android:id="@+id/muteGif"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/mute"
+                    android:visibility="invisible" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/menuMusicText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:fontFamily="@font/viga"
+                    android:text="Music on"
+                    android:textColor="@color/bluedark"
+                    android:textSize="19sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnExitGame"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/menu_exit" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:fontFamily="@font/viga"
+                    android:text="Exit game"
+                    android:textColor="@color/bluedark"
+                    android:textSize="19sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

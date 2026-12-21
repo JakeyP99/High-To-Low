@@ -9,7 +9,9 @@ import android.util.Base64;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.AccelerateInterpolator;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -27,6 +29,7 @@ import com.mydomain.countingdowngame.instructions.InstructionalDialogPageAdapter
 import com.mydomain.countingdowngame.player.Player;
 import com.mydomain.countingdowngame.playerChoice.playerChoiceComplimentary;
 import com.mydomain.countingdowngame.utils.ButtonUtils;
+import com.mydomain.countingdowngame.utils.PopupFrame;
 import com.tbuonomo.viewpagerdotsindicator.DotsIndicator;
 
 import java.util.ArrayList;
@@ -42,7 +45,6 @@ public class MainActivityDialog {
     public interface NotificationProvider {
         String getTitle();
         String getMessage();
-        String getClassName();
     }
 
     public MainActivityDialog(AppCompatActivity activity, ButtonUtils btnUtils) {
@@ -55,147 +57,98 @@ public class MainActivityDialog {
     }
 
     public void showDialog(String message, int layoutId, int textViewId, Runnable onDismiss) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
-        LayoutInflater inflater = activity.getLayoutInflater();
-
-        View dialogView = inflater.inflate(layoutId, null);
-        TextView dialogBoxTextView = dialogView.findViewById(textViewId);
-
-        if (dialogBoxTextView != null) {
-            dialogBoxTextView.setText(message);
-        }
-
-        builder.setView(dialogView);
-        builder.setCancelable(true);
-
-        AlertDialog dialog = builder.create();
-        dialog.setCanceledOnTouchOutside(true);
-
-        dialog.setOnDismissListener(d -> {
-            dialogQueue.remove(dialog);
-
-            if (!dialogQueue.isEmpty()) {
-                dialogQueue.get(0).show();
-            }
-
-            if (onDismiss != null) {
-                onDismiss.run();
-            }
-        });
-
-        // Add special handling for immediate dismissal on click (like in Roulette)
-        dialogView.setOnClickListener(v -> {
-            dialog.dismiss();
-        });
-
-        // Set transparent window like in Roulette
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        }
-
-        if (activity.isFinishing() || activity.isDestroyed()) return;
-
-        dialogQueue.add(dialog);
-        if (dialogQueue.size() == 1) {
-            dialog.show();
-        }
-    }
-
-    public void showNotificationStackDialog(List<? extends NotificationProvider> notifications, Runnable onDismiss) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
-        LayoutInflater inflater = activity.getLayoutInflater();
-
-        View dialogView = inflater.inflate(R.layout.game_notification_stack_dialog, null);
-        ViewGroup container = dialogView.findViewById(R.id.notification_container);
-        Button dismissBtn = dialogView.findViewById(R.id.btn_dismiss_stack);
-
-        for (NotificationProvider np : notifications) {
-            View itemView = inflater.inflate(R.layout.game_notification_item, container, false);
-            ImageView icon = itemView.findViewById(R.id.notification_icon);
-            TextView title = itemView.findViewById(R.id.notification_title);
-            TextView message = itemView.findViewById(R.id.notification_message);
-
-            title.setText(np.getTitle());
-            message.setText(np.getMessage());
-            icon.setImageResource(playerChoiceComplimentary.getClassIcon(np.getClassName()));
-
-            container.addView(itemView);
-        }
-
-        builder.setView(dialogView);
-        builder.setCancelable(false);
-
-        AlertDialog dialog = builder.create();
-
-        btnUtils.setButton(dismissBtn, () -> {
-            dialog.dismiss();
-        });
-
-        dialog.setOnDismissListener(d -> {
-            dialogQueue.remove(dialog);
-            if (!dialogQueue.isEmpty()) {
-                dialogQueue.get(0).show();
-            }
-            if (onDismiss != null) {
-                onDismiss.run();
-            }
-        });
-
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        }
-
-        if (activity.isFinishing() || activity.isDestroyed()) return;
-
-        dialogQueue.add(dialog);
-        if (dialogQueue.size() == 1) {
-            dialog.show();
-        }
+        View dialogView = activity.getLayoutInflater().inflate(layoutId, null);
+        ((TextView) dialogView.findViewById(textViewId)).setText(message);
+        showTapToClose(dialogView, onDismiss);
     }
 
     public void showDialog(String title, CharSequence description, int layoutId,
                            int classTextViewId, int descriptionTextViewId,
                            Runnable onDismiss) {
+        View dialogView = activity.getLayoutInflater().inflate(layoutId, null);
+        fillEventCard((PopupFrame) dialogView, title, description, classTextViewId, descriptionTextViewId);
+        showTapToClose(dialogView, onDismiss);
+    }
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
-        LayoutInflater inflater = activity.getLayoutInflater();
-
-        View dialogView = inflater.inflate(layoutId, null);
-
-        TextView classTextView = dialogView.findViewById(classTextViewId);
-        TextView descriptionTextView = dialogView.findViewById(descriptionTextViewId);
-
-        if (classTextView != null) {
-            classTextView.setText(title);
+    /**
+     * Deals several events as a pile of cards. Tapping throws away the top one until none are left.
+     */
+    public void showNotificationStackDialog(List<? extends NotificationProvider> notifications, Runnable onDismiss) {
+        FrameLayout pile = new FrameLayout(activity);
+        int margin = (int) (14 * activity.getResources().getDisplayMetrics().density);
+        pile.setPadding(0, margin, 0, margin); // Room for the tilted cards
+        for (int i = notifications.size() - 1; i >= 0; i--) {
+            NotificationProvider event = notifications.get(i);
+            PopupFrame card = (PopupFrame) activity.getLayoutInflater().inflate(R.layout.game_main_dialog, pile, false);
+            fillEventCard(card, event.getTitle(), event.getMessage(), R.id.class_textview, R.id.description_textview);
+            if (i > 0) card.setRestingTilt(i % 2 == 0 ? -3.5f : 3.5f);
+            pile.addView(card);
         }
 
-        if (descriptionTextView != null) {
-            descriptionTextView.setText(description);
+        AlertDialog dialog = createQueuedDialog(pile, false, onDismiss);
+        int[] cardsLeft = {notifications.size()};
+        pile.setOnClickListener(v -> {
+            cardsLeft[0]--;
+            if (cardsLeft[0] == 0) {
+                dialog.dismiss();
+                return;
+            }
+            View topCard = pile.getChildAt(cardsLeft[0]);
+            float direction = cardsLeft[0] % 2 == 0 ? -1 : 1;
+            topCard.animate().translationX(direction * pile.getWidth() * 1.2f).rotation(direction * 25).alpha(0)
+                    .setDuration(280).setInterpolator(new AccelerateInterpolator());
+            ((PopupFrame) pile.getChildAt(cardsLeft[0] - 1)).straighten();
+        });
+        showQueued(dialog);
+    }
+
+    private void fillEventCard(PopupFrame card, String title, CharSequence description, int titleId, int descriptionId) {
+        String cleanTitle = title.trim();
+        if (cleanTitle.endsWith(":")) cleanTitle = cleanTitle.substring(0, cleanTitle.length() - 1);
+        ((TextView) card.findViewById(titleId)).setText(cleanTitle);
+        ((TextView) card.findViewById(descriptionId)).setText(description);
+        card.setIcon(getEventIcon(cleanTitle, String.valueOf(description)));
+    }
+
+    private static int getEventIcon(String title, String description) {
+        if (title.startsWith("Safe") || title.startsWith("Eliminated")) return R.drawable.gunicon;
+        if (title.startsWith("Streak")) return R.drawable.books;
+        String[] classes = {CharacterClassDescriptions.ANGRY_JIM, CharacterClassDescriptions.ARCHER,
+                CharacterClassDescriptions.GAMBLER, CharacterClassDescriptions.GOBLIN,
+                CharacterClassDescriptions.QUIZ_MAGICIAN, CharacterClassDescriptions.SCIENTIST,
+                CharacterClassDescriptions.SOLDIER, CharacterClassDescriptions.SURVIVOR,
+                CharacterClassDescriptions.TROLL, CharacterClassDescriptions.WITCH};
+        for (String className : classes) {
+            if (title.startsWith(className) || description.contains("the " + className + " Class")) {
+                return playerChoiceComplimentary.getClassIcon(className);
+            }
         }
+        return R.drawable.drink;
+    }
 
-        builder.setView(dialogView);
-        builder.setCancelable(true);
+    private void showTapToClose(View dialogView, Runnable onDismiss) {
+        AlertDialog dialog = createQueuedDialog(dialogView, true, onDismiss);
+        dialogView.setOnClickListener(v -> dialog.dismiss());
+        showQueued(dialog);
+    }
 
-        AlertDialog dialog = builder.create();
-
-        dialog.setCanceledOnTouchOutside(true);
-
+    private AlertDialog createQueuedDialog(View dialogView, boolean isCancelable, Runnable onDismiss) {
+        AlertDialog dialog = new AlertDialog.Builder(activity, R.style.GamePopupTheme)
+                .setView(dialogView).setCancelable(isCancelable).create();
         dialog.setOnDismissListener(d -> {
             dialogQueue.remove(dialog);
-
             if (!dialogQueue.isEmpty()) {
                 dialogQueue.get(0).show();
             }
-
             if (onDismiss != null) {
                 onDismiss.run();
             }
         });
+        return dialog;
+    }
 
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        }
-
+    // Popups wait for the one before them to close
+    private void showQueued(AlertDialog dialog) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
 
         dialogQueue.add(dialog);
@@ -238,7 +191,7 @@ public class MainActivityDialog {
 
         RecyclerView recyclerView = dialogView.findViewById(R.id.listViewOpponents);
 
-        AlertDialog dialog = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme)
+        AlertDialog dialog = new AlertDialog.Builder(activity, R.style.GamePopupTheme)
                 .setView(dialogView)
                 .setCancelable(true)
                 .create();
@@ -260,7 +213,7 @@ public class MainActivityDialog {
     public void characterClassInformationDialog(Player player) {
 
         AlertDialog.Builder builder =
-                new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
+                new AlertDialog.Builder(activity, R.style.GamePopupTheme);
 
         LayoutInflater inflater = activity.getLayoutInflater();
         View dialogView = inflater.inflate(
@@ -280,6 +233,15 @@ public class MainActivityDialog {
 
         AbilityPagerAdapter adapter = new AbilityPagerAdapter(classes, inflater);
         viewPager.setAdapter(adapter);
+
+        PopupFrame frame = (PopupFrame) dialogView;
+        frame.setIcon(playerChoiceComplimentary.getClassIcon(classes.get(0)));
+        viewPager.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
+            @Override
+            public void onPageSelected(int position) {
+                frame.setIcon(playerChoiceComplimentary.getClassIcon(classes.get(position)));
+            }
+        });
 
         if (classes.size() > 1) {
             dotsIndicator.setVisibility(View.VISIBLE);
@@ -356,7 +318,7 @@ public class MainActivityDialog {
     }
 
     public void showInstructionDialog() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.GamePopupTheme);
         LayoutInflater inflater = activity.getLayoutInflater();
 
         View dialogView = inflater.inflate(R.layout.instruction_dialog, null);

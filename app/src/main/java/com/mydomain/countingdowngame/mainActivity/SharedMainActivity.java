@@ -2,6 +2,7 @@ package com.mydomain.countingdowngame.mainActivity;
 
 
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -19,14 +20,8 @@ public class SharedMainActivity extends ButtonUtilsActivity {
     public MainActivityDialog mainActivityDialog;
 
     public static void setTextViewSizeBasedOnInt(TextView textView, String text) {
-        int defaultTextSize = 70;
-        int minSize = 47;
-
-        if (text.length() > 6) {
-            textView.setTextSize(minSize);
-        } else {
-            textView.setTextSize(defaultTextSize);
-        }
+        // Not scaled with the phone's font size, so nine digits always fit inside the ring
+        textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, Math.min(80f, 270f / text.length()));
     }
 
 

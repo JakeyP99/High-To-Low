@@ -12,16 +12,17 @@ import static com.mydomain.countingdowngame.mainActivity.MainActivityLogging.log
 import static com.mydomain.countingdowngame.mainActivity.classAbilities.ActiveAbilities.updateClassAbilityButton;
 import static com.mydomain.countingdowngame.mainActivity.classAbilities.PassiveAbilities.characterPassiveClassAffects;
 
-import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.os.Handler;
 import android.util.Base64;
+import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.View;
+import android.view.animation.AccelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
 import android.widget.Button;
-import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -30,7 +31,9 @@ import androidx.core.content.ContextCompat;
 
 import com.mydomain.countingdowngame.R;
 import com.mydomain.countingdowngame.audio.AudioManager;
+import com.mydomain.countingdowngame.playerChoice.createPlayer.CharacterClassDescriptions;
 import com.mydomain.countingdowngame.playerChoice.createPlayer.PlayerModelLocalStore;
+import com.mydomain.countingdowngame.playerChoice.playerChoiceComplimentary;
 import com.mydomain.countingdowngame.game.Game;
 import com.mydomain.countingdowngame.game.GameEventType;
 import com.mydomain.countingdowngame.mainActivity.classAbilities.ActiveAbilities;
@@ -75,12 +78,17 @@ public class MainActivityGame extends SharedMainActivity {
     Game game = Game.getInstance();
 
     //-----------------------------------------------------Views---------------------------------------------------//
-    private Button btnWildContinue, btnGenerate;
+    private Button btnWildContinue;
+    private RollButtonView btnGenerate;
     private View btnClassAbility, btnWild;
-    private GifImageView infoGif, muteGif, soundGif;
-    private ImageView playerImage;
-    private TextView drinkNumberTextView, nextPlayerText, wildText, textWildCount, labelAbilityTitle, labelAbilityDesc;
-    private ImageButton imageButtonExit;
+    private GifImageView muteGif, soundGif;
+    private View btnMenu, gameMenu;
+    private TextView menuMusicText;
+    private ImageView playerImage, nextPlayerImage, classBadge;
+    private View playerPhotoFrame;
+    private View nextPlayerLayout;
+    private Player shownPlayer;
+    private TextView drinkNumberTextView, nextPlayerText, wildText, textWildCount;
     //-----------------------------------------------------Booleans---------------------------------------------------//
     private boolean doubleBackToExitPressedOnce = false;
     private boolean wasQuizCorrect = false;
@@ -176,6 +184,10 @@ public class MainActivityGame extends SharedMainActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                if (gameMenu.getVisibility() == View.VISIBLE) {
+                    closeMenu();
+                    return;
+                }
                 if (doubleBackToExitPressedOnce) {
                     isHomeScreenTriggered = true;
                     numberGenerator.cancel();
@@ -193,8 +205,14 @@ public class MainActivityGame extends SharedMainActivity {
     private void initializeViews() {
         muteGif = findViewById(R.id.muteGif);
         soundGif = findViewById(R.id.soundGif);
-        infoGif = findViewById(R.id.informationGif);
+        btnMenu = findViewById(R.id.btnMenu);
+        gameMenu = findViewById(R.id.gameMenu);
+        menuMusicText = findViewById(R.id.menuMusicText);
+        playerPhotoFrame = findViewById(R.id.playerPhotoFrame);
+        classBadge = findViewById(R.id.classBadge);
         playerImage = findViewById(R.id.playerImage);
+        nextPlayerImage = findViewById(R.id.nextPlayerImage);
+        nextPlayerLayout = findViewById(R.id.nextPlayerLayout);
         numberCounterText = findViewById(R.id.textView_NumberText);
         drinkNumberTextView = findViewById(R.id.textView_numberCounter);
         nextPlayerText = findViewById(R.id.textView_Number_Turn);
@@ -202,13 +220,10 @@ public class MainActivityGame extends SharedMainActivity {
         btnClassAbility = findViewById(R.id.btnClassAbility);
         btnGenerate = findViewById(R.id.btnGenerate);
         btnWildContinue = findViewById(R.id.btnBackWildCard);
-        imageButtonExit = findViewById(R.id.btnExitGame);
         wildText = findViewById(R.id.textView_WildText);
 
         textWildCount = findViewById(R.id.textWildCount);
-        labelAbilityTitle = findViewById(R.id.labelAbilityTitle);
-        labelAbilityDesc = findViewById(R.id.labelAbilityDesc);
-        labelAbilityDesc.setSelected(false);
+        btnGenerate.setNumberView(numberCounterText);
 
         numberGenerator = new MainActivityNumberGenerator(this, numberCounterText);
     }
@@ -241,7 +256,6 @@ public class MainActivityGame extends SharedMainActivity {
 
         game.startGame(startingNumber, (e) -> {
             if (e.type == GameEventType.NEXT_PLAYER) {
-                labelAbilityDesc.setSelected(false);
                 renderPlayer(false);
             }
         });
@@ -265,23 +279,58 @@ public class MainActivityGame extends SharedMainActivity {
     private void setupButtons() {
         btnWildContinue.setVisibility(View.INVISIBLE);
 
-        setupButtonActions(imageButtonExit);
+        setupButtonActions();
+        setupMenu();
     }
 
-    private void setupButtonActions(ImageButton imageButtonExit) {
-        btnUtils.setButton(btnGenerate, this::handleGenerateClick);
+    private void setupButtonActions() {
+        btnUtils.setStyledButton(btnGenerate, this::handleGenerateClick);
 
         btnUtils.setButton(playerImage, this::characterClassDescriptions);
         btnUtils.setButton(btnWildContinue, this::wildCardContinue);
-        btnUtils.setButton(btnClassAbility, ActiveAbilities::activateActiveAbility);
+        btnUtils.setStyledButton(btnClassAbility, ActiveAbilities::activateActiveAbility);
 
-        btnUtils.setButton(btnWild, this::wildCardActivate);
-        btnUtils.setButton(imageButtonExit, () -> {
+        btnUtils.setStyledButton(btnWild, this::wildCardActivate);
+    }
+
+    private void setupMenu() {
+        // The whole row switches the music, not just its picture
+        muteGif.setClickable(false);
+        soundGif.setClickable(false);
+        gameMenu.setOnClickListener(v -> closeMenu());
+        btnUtils.setStyledButton(btnMenu, this::openMenu);
+        btnUtils.setStyledButton(findViewById(R.id.menuHowToPlay), () -> {
+            closeMenu();
+            mainActivityDialog.showInstructionDialog();
+        });
+        btnUtils.setStyledButton(findViewById(R.id.menuMusic), () -> {
+            (getMuteSoundState() ? muteGif : soundGif).performClick();
+            updateMusicText();
+        });
+        btnUtils.setStyledButton(findViewById(R.id.btnExitGame), () -> {
             game.endGame(this);
             gotoHomeScreen();
         });
+    }
 
-        btnUtils.setButton(infoGif, mainActivityDialog::showInstructionDialog);
+    private void openMenu() {
+        updateMusicText();
+        gameMenu.setVisibility(View.VISIBLE);
+        View card = findViewById(R.id.gameMenuCard);
+        card.setPivotX(card.getLayoutParams().width); // Grows out of the menu button
+        card.setPivotY(0);
+        card.setScaleX(0.4f);
+        card.setScaleY(0.4f);
+        card.setAlpha(0);
+        card.animate().scaleX(1).scaleY(1).alpha(1).setDuration(220).setInterpolator(new OvershootInterpolator(1.4f));
+    }
+
+    private void closeMenu() {
+        gameMenu.setVisibility(View.GONE);
+    }
+
+    private void updateMusicText() {
+        menuMusicText.setText(getMuteSoundState() ? "Music off" : "Music on");
     }
 
 
@@ -343,10 +392,11 @@ public class MainActivityGame extends SharedMainActivity {
             updateCatastropheTurnCounter();
         }
 
+        updateNextPlayer(); // Passives and catastrophes can change the turn order
+        updateDrinkNumberCounterTextView(); // Refills the glass if someone was saved from losing
         logPlayerInformation(activePlayer);
 
         enableButtons();
-        btnUtils.setButton(btnGenerate, this::handleGenerateClick);
     }
 
     //-----------------------------------------------------Update Player's Info---------------------------------------------------//
@@ -466,12 +516,11 @@ public class MainActivityGame extends SharedMainActivity {
                 btnWild.setVisibility(View.VISIBLE);
                 btnWild.setEnabled(false);
                 btnWild.setAlpha(0.5f);
-                labelWild.setText("Consumed");
-                textWildCountView.setText("The Troll ate your cards!");
-                textWildCountView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+                labelWild.setText("The Troll ate your cards!");
+                textWildCountView.setVisibility(View.GONE);
                 iconWild.setImageResource(R.drawable.eat);
             } else {
-                btnWild.setVisibility(View.INVISIBLE);
+                btnWild.setVisibility(View.GONE);
             }
             return;
         }
@@ -491,18 +540,17 @@ public class MainActivityGame extends SharedMainActivity {
         } else {
             textWildCountView.setVisibility(View.VISIBLE);
             textWildCountView.setText(String.valueOf(currentPlayer.getWildCardAmount()));
-            textWildCountView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         }
 
         iconWild.setImageResource(R.drawable.playingcards);
 
         if (currentPlayer.getJustUsedWildCard()) {
-            btnWild.setVisibility(View.INVISIBLE);
+            btnWild.setVisibility(View.GONE);
             currentPlayer.setJustUsedWildCard(false);
         }
 
         if (soldierActiveTurns > 0) {
-            btnWild.setVisibility(View.INVISIBLE);
+            btnWild.setVisibility(View.GONE);
         }
 
         if (Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN && isGenerateButtonUnlocked) {
@@ -510,23 +558,28 @@ public class MainActivityGame extends SharedMainActivity {
         }
     }
 
-    private void updateTextSize(String text, TextView textView) {
+    // Shrinks to fit beside the power-ups, and only the longest names need a second line
+    private void fitTurnText(String name, String turns) {
+        String text = name + " " + turns;
         int size = SharedMainActivity.TextSizeCalculatorPlayerName.calculateTextSizeBasedOnCharacterCount(text);
+        nextPlayerText.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
 
-        textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
+        DisplayMetrics screen = getResources().getDisplayMetrics();
+        float space = screen.widthPixels - 115 * screen.density;
+        float fit = Math.min(1, space / nextPlayerText.getPaint().measureText(text));
+        boolean needsTwoLines = size * fit < 20;
+        nextPlayerText.setTextSize(TypedValue.COMPLEX_UNIT_SP, needsTwoLines ? 20 : size * fit);
+        nextPlayerText.setText(needsTwoLines ? name + "\n" + turns : text);
     }
 
     private void updateTurnText(Player currentPlayer) {
         int turnCount = currentPlayer.getPlayerTurnCount();
         String turnText = turnCount == 1 ? "Turn" : "Turns";
-        String fullTurnText = currentPlayer.getName() + " has " + turnCount + " " + turnText;
-        nextPlayerText.setText(fullTurnText);
-        updateTextSize(fullTurnText, nextPlayerText);
+        fitTurnText(currentPlayer.getName(), "has " + turnCount + " " + turnText);
     }
 
     private void updatePlayerInfo(Player currentPlayer) {
         String playerName = currentPlayer.getName();
-        String playerImageString = currentPlayer.getPhoto();
         game.addUpdatedName(playerName);
 
         // Ensure hidden state is reflected on UI
@@ -537,19 +590,57 @@ public class MainActivityGame extends SharedMainActivity {
         updateTurnText(currentPlayer);
         textWildCount.setText(String.valueOf(wildCardCount));
 
-        if (playerImageString != null) {
-            byte[] decodedString = Base64.decode(playerImageString, Base64.DEFAULT);
-            Bitmap decodedBitmap = BitmapFactory.decodeByteArray(decodedString, 0, decodedString.length);
-
-            //Add animation of the coin spinning and changing to the next players image
-            playerImage.animate().rotationY(90f).setDuration(150).withEndAction(() -> {
-                playerImage.setImageBitmap(decodedBitmap);
-                playerImage.setRotationY(-90f);
-                playerImage.animate().rotationY(0f).setDuration(150).start();
-            }).start();
-
+        if (currentPlayer != shownPlayer) {
+            shownPlayer = currentPlayer;
+            swapPlayerPhoto(currentPlayer);
+        } else {
+            showClassBadge(currentPlayer); // Their class can change mid-turn
         }
         PowerUps.updatePowerUpIcons(currentPlayer);
+    }
+
+    // The old player slides off to the left while the next one swoops in from their waiting spot on the right
+    private void swapPlayerPhoto(Player player) {
+        float density = getResources().getDisplayMetrics().density;
+        playerPhotoFrame.animate().translationX(-110 * density).scaleX(0.4f).scaleY(0.4f).alpha(0).setDuration(160)
+                .setInterpolator(new AccelerateInterpolator()).withEndAction(() -> {
+                    showPhoto(playerImage, player);
+                    showClassBadge(player);
+                    playerPhotoFrame.setTranslationX(100 * density);
+                    playerPhotoFrame.animate().translationX(0).scaleX(1).scaleY(1).alpha(1).setDuration(320)
+                            .setInterpolator(new OvershootInterpolator(1.4f));
+                });
+    }
+
+    private void showClassBadge(Player player) {
+        List<String> classes = new ArrayList<>(player.getClassChoices());
+        classes.remove(CharacterClassDescriptions.NO_CLASS);
+        classBadge.setVisibility(classes.isEmpty() ? View.GONE : View.VISIBLE);
+        if (classes.isEmpty()) return;
+
+        classBadge.setImageResource(classes.size() > 1 ? R.drawable.swissarmyknife : playerChoiceComplimentary.getClassIcon(classes.get(0)));
+        classBadge.setContentDescription(String.join(", ", classes));
+    }
+
+    public static void showPhoto(ImageView imageView, Player player) {
+        String photo = player.getPhoto();
+        if (photo == null || photo.isEmpty()) {
+            imageView.setImageResource(R.drawable.wine);
+            return;
+        }
+        byte[] decodedString = Base64.decode(photo, Base64.DEFAULT);
+        imageView.setImageBitmap(BitmapFactory.decodeByteArray(decodedString, 0, decodedString.length));
+    }
+
+    private void updateNextPlayer() {
+        Player nextPlayer = game.getUpcomingPlayer();
+        boolean hasNext = nextPlayer != null && game.getPlayers().size() > 1;
+        nextPlayerLayout.setVisibility(hasNext ? View.VISIBLE : View.INVISIBLE);
+        if (!hasNext) return;
+
+        showPhoto(nextPlayerImage, nextPlayer);
+        nextPlayerLayout.setAlpha(0);
+        nextPlayerLayout.animate().alpha(1).setStartDelay(250).setDuration(250);
     }
 
     //-----------------------------------------------------Update Drink Number Counter---------------------------------------------------//
@@ -558,7 +649,7 @@ public class MainActivityGame extends SharedMainActivity {
         if (Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
             btnWild.setVisibility(isGenerateButtonUnlocked ? View.GONE : View.VISIBLE);
         } else {
-            btnWild.setVisibility(currentPlayer.getWildCardAmount() > 0 ? View.VISIBLE : View.INVISIBLE);
+            btnWild.setVisibility(currentPlayer.getWildCardAmount() > 0 ? View.VISIBLE : View.GONE);
         }
     }
 
@@ -602,7 +693,14 @@ public class MainActivityGame extends SharedMainActivity {
             drinkNumberText = maxTotalDrinkAmount + " (+" + (drinkNumberCounterInt - maxTotalDrinkAmount) + ") Drinks";
         }
 
+        boolean hasChanged = !drinkNumberText.contentEquals(drinkNumberTextView.getText());
         drinkNumberTextView.setText(drinkNumberText);
+        btnGenerate.setDrinks(drinkNumberCounterInt, maxTotalDrinkAmount);
+        if (hasChanged) {
+            drinkNumberTextView.setScaleX(1.5f);
+            drinkNumberTextView.setScaleY(1.5f);
+            drinkNumberTextView.animate().scaleX(1).scaleY(1).setDuration(450).setInterpolator(new OvershootInterpolator(3));
+        }
     }
 
 
@@ -613,8 +711,7 @@ public class MainActivityGame extends SharedMainActivity {
         btnWild.setEnabled(false);
         btnClassAbility.setEnabled(false);
         playerImage.setEnabled(false);
-        infoGif.setEnabled(false);
-        imageButtonExit.setEnabled(false);
+        btnMenu.setEnabled(false);
         findViewById(R.id.powerup_left).setEnabled(false);
         findViewById(R.id.powerup_right).setEnabled(false);
     }
@@ -626,8 +723,7 @@ public class MainActivityGame extends SharedMainActivity {
         btnWild.setAlpha(1.0f);
 
         playerImage.setEnabled(true);
-        infoGif.setEnabled(true);
-        imageButtonExit.setEnabled(true);
+        btnMenu.setEnabled(true);
         findViewById(R.id.powerup_left).setEnabled(true);
         findViewById(R.id.powerup_right).setEnabled(true);
 
@@ -660,7 +756,7 @@ public class MainActivityGame extends SharedMainActivity {
         Player currentPlayer = game.getCurrentPlayer();
 
         if (!isQuizActiveAbilitySession && Game.getInstance().getGameMode() != Game.GameMode.QUIZ_RUN) {
-            btnWild.setVisibility(View.INVISIBLE);
+            btnWild.setVisibility(View.GONE);
             currentPlayer.useWildCard();
             currentPlayer.incrementUsedWildcards();
             game.setPlayerUsedWildcards(true);

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="6dp"
+    android:gravity="center"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:layout_width="78dp"
+            android:layout_height="56dp">
+
+            <de.hdodenhof.circleimageview.CircleImageView
+                android:id="@+id/gambler_photo"
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                app:civ_border_color="@color/bluedark"
+                app:civ_border_width="2dp" />
+
+            <TextView
+                android:id="@+id/gambler_drinks"
+                style="@style/PokerChip"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_gravity="bottom|end"
+                android:textSize="15sp"
+                android:visibility="invisible" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/gambler_name"
+            style="@style/PopupText"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/PopupText"
+        android:layout_width="wrap_content"
+        android:text="VS" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:layout_width="78dp"
+            android:layout_height="56dp">
+
+            <de.hdodenhof.circleimageview.CircleImageView
+                android:id="@+id/opponent_photo"
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                app:civ_border_color="@color/bluedark"
+                app:civ_border_width="2dp" />
+
+            <TextView
+                android:id="@+id/opponent_drinks"
+                style="@style/PokerChip"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_gravity="bottom|end"
+                android:textSize="15sp"
+                android:visibility="invisible" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/opponent_name"
+            style="@style/PopupText"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textSize="16sp" />
+    </LinearLayout>
+</LinearLayout>

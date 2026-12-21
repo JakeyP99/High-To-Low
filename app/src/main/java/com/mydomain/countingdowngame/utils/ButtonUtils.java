@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.RippleDrawable;
 import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.VibrationEffect;
@@ -118,6 +119,11 @@ public class ButtonUtils {
     @SuppressLint("ClickableViewAccessibility")
     public void setButton(final View view, final Runnable buttonAction) {
         if (view == null) {
+            return;
+        }
+
+        if (view.getBackground() instanceof RippleDrawable) {
+            setClickAction(view, buttonAction);
             return;
         }
 

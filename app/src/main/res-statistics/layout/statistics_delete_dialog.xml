@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.mydomain.countingdowngame.utils.PopupFrame xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="20dp">
+    android:padding="20dp"
+    app:popupIcon="@drawable/delete">
 
     <TextView
         android:id="@+id/deleteDialogTitle"
@@ -33,7 +34,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:layout_marginTop="10dp"
-        android:background="@drawable/outlineforbutton"
+        android:background="@drawable/mode_card"
         android:fontFamily="@font/viga"
         android:text="Delete"
         android:textAllCaps="false"
@@ -51,4 +52,4 @@
         android:textSize="18sp"
         android:layout_marginTop="10dp"/>
 
-</LinearLayout>
+</com.mydomain.countingdowngame.utils.PopupFrame>

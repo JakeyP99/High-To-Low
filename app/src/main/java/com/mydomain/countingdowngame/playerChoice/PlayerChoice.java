@@ -206,7 +206,7 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
     }
 
     private void showEditPlayerOptionsDialog(Player player) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.CustomAlertDialogTheme);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.GamePopupTheme);
         View dialogView = getLayoutInflater().inflate(R.layout.player_choice_edit_options_dialog, null);
 
         Button capturePhotoButton = dialogView.findViewById(R.id.capturePhotoButton);
@@ -255,7 +255,7 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
         nameEditText.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         disableSelectionMenu(nameEditText);
 
-        AlertDialog dialog = new AlertDialog.Builder(this, R.style.CustomAlertDialogTheme)
+        AlertDialog dialog = new AlertDialog.Builder(this, R.style.GamePopupTheme)
                 .setView(dialogView)
                 .create();
 
@@ -330,7 +330,7 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
     }
 
     private void chooseCharacterCreation() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.CustomAlertDialogTheme);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.GamePopupTheme);
         AlertDialog dialog = builder.create();
         editingPlayer = null;
         dialog.show();
@@ -461,7 +461,7 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
     }
 
     private void showNameInputDialog(Bitmap bitmap) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.CustomAlertDialogTheme);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.GamePopupTheme);
         View dialogView = getLayoutInflater().inflate(R.layout.player_choice_enter_name_item, null);
         EditText nameEditText = dialogView.findViewById(R.id.nameEditText);
         Button okayButton = dialogView.findViewById(R.id.okButton);

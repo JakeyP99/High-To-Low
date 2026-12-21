@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- A separate app for looking at any screen. It has its own players and statistics, and is never released. -->
+    <application
+        android:label="Screen Gallery"
+        tools:replace="android:label">
+
+        <activity
+            android:name=".gallery.ScreenGallery"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            tools:ignore="LockedOrientationActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- The gallery is this app's only icon -->
+        <activity android:name=".home.HomeScreen">
+            <intent-filter tools:node="removeAll" />
+        </activity>
+    </application>
+</manifest>

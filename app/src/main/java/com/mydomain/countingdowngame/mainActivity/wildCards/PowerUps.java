@@ -1,14 +1,11 @@
 package com.mydomain.countingdowngame.mainActivity.wildCards;
 
-import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
 import android.app.AlertDialog;
 import android.os.Handler;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
 
@@ -18,6 +15,7 @@ import com.mydomain.countingdowngame.R;
 import com.mydomain.countingdowngame.game.Game;
 import com.mydomain.countingdowngame.mainActivity.MainActivityGame;
 import com.mydomain.countingdowngame.player.Player;
+import com.mydomain.countingdowngame.utils.PopupFrame;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -196,7 +194,7 @@ public class PowerUps {
                 player.usePowerUp(finalAllNothing);
                 checkSplitThePain(player, onEndGame);
             };
-            showAllOrNothingDialog(continueLosing, continueLosing);
+            DoubleOrNothing.show(activity, continueLosing);
         } else {
             checkSplitThePain(player, onEndGame);
         }
@@ -227,110 +225,6 @@ public class PowerUps {
         }
     }
 
-    private static void showAllOrNothingDialog(Runnable onHandled, Runnable onSkip) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
-        LayoutInflater inflater = activity.getLayoutInflater();
-        View dialogView = inflater.inflate(R.layout.game_powerup_details, null);
-
-        TextView title = dialogView.findViewById(R.id.powerup_title);
-        TextView description = dialogView.findViewById(R.id.powerup_description);
-        Button activateBtn = dialogView.findViewById(R.id.btn_activate_powerup);
-        Button cancelBtn = dialogView.findViewById(R.id.btn_cancel_powerup);
-
-        title.setText("Double or Nothing!");
-        description.setText("Risk it all? 50/50 chance for 0 drinks or DOUBLE drinks!");
-        activateBtn.setText("Risk It!");
-
-        cancelBtn.setVisibility(View.VISIBLE);
-        cancelBtn.setText("Don't Risk It");
-
-        builder.setView(dialogView);
-        AlertDialog dialog = builder.create();
-        dialog.setCancelable(false);
-
-        activity.btnUtils.setButton(activateBtn, () -> {
-            dialog.dismiss();
-            showAllOrNothingGenerator(onHandled);
-        });
-
-        activity.btnUtils.setButton(cancelBtn, () -> {
-            dialog.dismiss();
-            onSkip.run();
-        });
-
-        dialog.show();
-    }
-
-    private static void showAllOrNothingGenerator(Runnable onHandled) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
-        View dialogView = activity.getLayoutInflater().inflate(R.layout.game_all_or_nothing_box, null);
-        ImageView arrow = dialogView.findViewById(R.id.arrow_spinner);
-        View frameZero = dialogView.findViewById(R.id.card_zero);
-        View frameDouble = dialogView.findViewById(R.id.card_double);
-
-        builder.setView(dialogView);
-        AlertDialog dialog = builder.create();
-        dialog.setCancelable(false);
-        dialog.show();
-
-        Random random = new Random();
-        boolean isDouble = random.nextBoolean();
-
-        float currentRotation = 270f;
-        float extraSpins = (6 + random.nextInt(4)) * 360f;
-        float targetRotation = currentRotation + extraSpins + (isDouble ? 180 : 0);
-
-        android.animation.ValueAnimator animator = android.animation.ValueAnimator.ofFloat(currentRotation, targetRotation);
-        animator.setDuration(5000);
-        animator.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
-
-        animator.addUpdateListener(animation -> {
-            float value = (float) animation.getAnimatedValue();
-            arrow.setRotation(value);
-        });
-
-        animator.addListener(new AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(Animator animation) {
-                View winner = isDouble ? frameDouble : frameZero;
-
-                // Scale up winner for emphasis
-                winner.animate()
-                        .scaleX(1.1f)
-                        .scaleY(1.1f)
-                        .setDuration(300)
-                        .setInterpolator(new android.view.animation.OvershootInterpolator())
-                        .start();
-
-                if (isDouble) {
-                    MainActivityGame.drinkNumberCounterInt *= 2;
-                } else {
-                    MainActivityGame.drinkNumberCounterInt = 0;
-                }
-
-                // Flash winner highlight
-                android.animation.ObjectAnimator flash = android.animation.ObjectAnimator.ofFloat(winner, "alpha", 1f, 0.4f);
-                flash.setDuration(150);
-                flash.setRepeatCount(6);
-                flash.setRepeatMode(android.animation.ValueAnimator.REVERSE);
-
-                flash.addListener(new AnimatorListenerAdapter() {
-                    @Override
-                    public void onAnimationEnd(Animator animation) {
-                        winner.setAlpha(1f);
-                        new Handler().postDelayed(() -> {
-                            dialog.dismiss();
-                            onHandled.run();
-                        }, 2000);
-                    }
-                });
-                flash.start();
-            }
-        });
-
-        animator.start();
-    }
-
     private static void showSplitThePainRoulette(Player player, Runnable onHandled) {
         List<Player> otherPlayers = new ArrayList<>(Game.getInstance().getPlayers());
         otherPlayers.remove(player);
@@ -352,7 +246,7 @@ public class PowerUps {
             return;
         }
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.GamePopupTheme);
         View dialogView = activity.getLayoutInflater().inflate(R.layout.game_powerups, null);
         TextView title = dialogView.findViewById(R.id.powerup_dialogbox_textview);
         ListView listView = dialogView.findViewById(R.id.listViewPowerUps);
@@ -446,7 +340,7 @@ public class PowerUps {
             return;
         }
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.GamePopupTheme);
         LayoutInflater inflater = activity.getLayoutInflater();
         View dialogView = inflater.inflate(R.layout.game_powerups, null);
 
@@ -624,7 +518,7 @@ public class PowerUps {
     }
 
     public static void showPowerUpDetails(String powerUpName, Player player) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.GamePopupTheme);
         LayoutInflater inflater = activity.getLayoutInflater();
         View dialogView = inflater.inflate(R.layout.game_powerup_details, null);
 
@@ -634,6 +528,7 @@ public class PowerUps {
 
         String type = getPowerUpType(powerUpName);
         title.setText(type);
+        ((PopupFrame) dialogView).setIcon(getPowerUpIcon(powerUpName));
 
         String cleanDescription = powerUpName;
         if (powerUpName.contains(": ")) {

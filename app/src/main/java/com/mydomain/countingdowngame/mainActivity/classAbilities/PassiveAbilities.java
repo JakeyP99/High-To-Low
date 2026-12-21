@@ -19,9 +19,8 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.AbsoluteSizeSpan;
 import android.text.style.StyleSpan;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.Button;
+import android.view.animation.OvershootInterpolator;
 import android.widget.TextView;
 
 import com.mydomain.countingdowngame.R;
@@ -308,56 +307,46 @@ public class PassiveAbilities extends ButtonUtilsActivity {
     }
 
     public static void showGamblerBetDialog(Runnable onBetPlaced) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
-        LayoutInflater inflater = activity.getLayoutInflater();
-        View dialogView = inflater.inflate(R.layout.game_gambler_over_under, null);
+        View dialogView = activity.getLayoutInflater().inflate(R.layout.game_gambler_over_under, null);
+        AlertDialog dialog = new AlertDialog.Builder(activity, R.style.GamePopupTheme)
+                .setView(dialogView).setCancelable(false).create();
 
-        TextView title = dialogView.findViewById(R.id.dialogbox_textview);
         int currentNumber = game.getCurrentNumber();
         int middle = currentNumber / 2;
         boolean isEven = currentNumber % 2 == 0;
+        ((TextView) dialogView.findViewById(R.id.text_over)).setText("Over " + middle);
+        ((TextView) dialogView.findViewById(R.id.text_equal)).setText("Exactly " + middle);
+        // An odd number has no exact middle, so landing on the rounded one counts as under
+        ((TextView) dialogView.findViewById(R.id.text_under)).setText(isEven ? "Under " + middle : middle + " or under");
+        dialogView.findViewById(R.id.btn_equal).setVisibility(isEven ? View.VISIBLE : View.GONE);
 
-        String message = "Will the result be Over or Under " + middle + "?";
-        if (isEven) {
-            message = "Will the result be Over, Under, or Equal to " + middle + "?";
-        }
-        title.setText(message);
-        title.setTextSize(26);
-
-        Button overBtn = dialogView.findViewById(R.id.btn_over);
-        Button underBtn = dialogView.findViewById(R.id.btn_under);
-        Button equalBtn = dialogView.findViewById(R.id.btn_equal);
-
-        if (isEven) {
-            equalBtn.setVisibility(View.VISIBLE);
-            equalBtn.setText("EQUAL");
-        } else {
-            equalBtn.setVisibility(View.GONE);
-        }
-
-        builder.setView(dialogView);
-        builder.setCancelable(false);
-        AlertDialog dialog = builder.create();
-
-        activity.btnUtils.setButton(overBtn, () -> {
-            gamblerBet = "OVER";
+        Runnable onPicked = () -> {
             dialog.dismiss();
-            onBetPlaced.run();
-        });
-
-        activity.btnUtils.setButton(underBtn, () -> {
-            gamblerBet = "UNDER";
-            dialog.dismiss();
-            onBetPlaced.run();
-        });
-
-        activity.btnUtils.setButton(equalBtn, () -> {
-            gamblerBet = "EQUAL";
-            dialog.dismiss();
-            onBetPlaced.run();
-        });
-
+            if (!activity.isGameClosed()) onBetPlaced.run();
+        };
+        setBetSpot(dialogView, R.id.btn_over, R.id.chip_over, "OVER", 1, onPicked);
+        setBetSpot(dialogView, R.id.btn_equal, R.id.chip_equal, "EQUAL", 3, onPicked);
+        setBetSpot(dialogView, R.id.btn_under, R.id.chip_under, "UNDER", 1, onPicked);
         dialog.show();
+    }
+
+    // The chip slams down on the chosen spot before the roll starts
+    private static void setBetSpot(View dialogView, int spotId, int chipId, String bet, int drinks, Runnable onPicked) {
+        TextView chip = dialogView.findViewById(chipId);
+        chip.setText(String.valueOf(drinks));
+        activity.btnUtils.setStyledButton(dialogView.findViewById(spotId), () -> {
+            gamblerBet = bet;
+            for (int id : new int[]{R.id.btn_over, R.id.btn_equal, R.id.btn_under}) {
+                View spot = dialogView.findViewById(id);
+                spot.setEnabled(false);
+                if (id != spotId) spot.animate().alpha(0.3f).setDuration(150);
+            }
+            chip.setActivated(true);
+            chip.setScaleX(2.2f);
+            chip.setScaleY(2.2f);
+            chip.animate().scaleX(1).scaleY(1).setDuration(260).setInterpolator(new OvershootInterpolator(3));
+            chip.postDelayed(onPicked, 650);
+        });
     }
 
     public static void handleGamblerPassiveResult(int targetNumber) {
@@ -418,11 +407,6 @@ public class PassiveAbilities extends ButtonUtilsActivity {
         @Override
         public String getMessage() {
             return message;
-        }
-
-        @Override
-        public String getClassName() {
-            return className;
         }
     }
 }

@@ -153,7 +153,7 @@ public class Statistics extends ButtonUtilsActivity implements StatisticsAdapter
     }
 
     private void showOptionsDialog(PlayerStatistic stat) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.CustomAlertDialogTheme);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.GamePopupTheme);
         LayoutInflater inflater = getLayoutInflater();
         View dialogView = inflater.inflate(R.layout.statistics_options_dialog, null);
 
@@ -191,7 +191,7 @@ public class Statistics extends ButtonUtilsActivity implements StatisticsAdapter
     }
 
     private void showEditDialog(PlayerStatistic stat) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.CustomAlertDialogTheme);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.GamePopupTheme);
         LayoutInflater inflater = getLayoutInflater();
         View dialogView = inflater.inflate(R.layout.statistics_edit_dialog, null);
 
@@ -231,7 +231,7 @@ public class Statistics extends ButtonUtilsActivity implements StatisticsAdapter
     }
 
     private void showDeleteConfirmationDialog(String playerName) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.CustomAlertDialogTheme);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.GamePopupTheme);
         LayoutInflater inflater = getLayoutInflater();
         View dialogView = inflater.inflate(R.layout.statistics_delete_dialog, null);
 

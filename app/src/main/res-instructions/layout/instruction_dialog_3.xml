@@ -38,7 +38,7 @@
 
             <View
                 android:id="@+id/horizontal_line"
-                android:layout_width="300dp"
+                android:layout_width="220dp"
                 android:layout_height="3dp"
                 android:background="@color/bluedark"
                 app:layout_constraintBottom_toTopOf="@+id/instruction_text"
@@ -54,7 +54,7 @@
                 android:text="This is the wildcard button. Depending on the settings you choose, you may get a variety of different acitvities and quizzes."
                 android:textAlignment="center"
                 android:textColor="@color/bluedark"
-                android:textSize="30sp"
+                android:textSize="21sp"
                 app:autoSizeTextType="uniform"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"

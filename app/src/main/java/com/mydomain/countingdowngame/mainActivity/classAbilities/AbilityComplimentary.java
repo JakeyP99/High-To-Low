@@ -9,6 +9,7 @@ import com.mydomain.countingdowngame.player.Player;
 
 
 public class AbilityComplimentary {
+    public static final int ONCE_PER_GAME = 999;
 
     public static void assignActiveAbilityCooldown(Player player) {
         String classChoice = player.getClassChoice();
@@ -16,13 +17,13 @@ public class AbilityComplimentary {
     }
 
     public static int getClassCooldown(String classChoice) {
-        if (classChoice == null) return 999;
+        if (classChoice == null) return ONCE_PER_GAME;
 
         // Special Reset Classes (Always reset)
         if (ANGRY_JIM.equals(classChoice) || WITCH.equals(classChoice)) return 5;
         if (ARCHER.equals(classChoice) || SURVIVOR.equals(classChoice)) return 3;
 
         // All other classes do not reset (set to a very high number)
-        return 999;
+        return ONCE_PER_GAME;
     }
 }

@@ -2,6 +2,8 @@
 
 Android drinking game in Java. The package is still `com.mydomain.countingdowngame`.
 Quick build check: `./gradlew assembleDebug -q`. There are no tests in the repo.
+To see any screen or popup without playing: run "Screen Gallery" in Android Studio (or `./gradlew showGallery`).
+It is a separate app in `app/src/gallery` with its own players and statistics. Add new screens to `GalleryScreens`. It opens muted.
 
 ## Design decisions
 
@@ -19,7 +21,18 @@ Quick build check: `./gradlew assembleDebug -q`. There are no tests in the repo.
   "About X rolls" shows the average game length. The last number is remembered.
   Start is disabled while faint, with no sound or vibration.
 - Roulette uses the same screen but asks "How many chambers?" with buttons for 2 to 9. Each player always gets 1 bullet.
-H
+- Game screen: the round roll button is a glass holding the drinks in play. It fills as drinks are added, sloshes on a roll,
+  tips when the phone is tilted and is drunk when someone hits 0. Its ring stays still and only spins during a roll.
+  The number beats like a heart from about 30 down. Rolls slam down and hold before the turn passes, longer when tense,
+  with short callouts for memorable rolls ("Phew!", "Timber!"). The next player waits beside the current one and swoops in.
+  Wildcards and ability are two cards at the bottom, with count and cooldown badges.
+- The player's class icon sits on their photo. How to play, music and exit live in the menu button, top right.
+- Every popup uses `PopupFrame` (a game card with its picture in a badge on top that springs in) with `GamePopupTheme`.
+  No dividers or repeated titles. Several events at once are a pile of cards you tap away one by one; wildcards flip over.
+- The Gambler's three games share one card table (`GamblerGames`), with poker chips showing who owes how many drinks.
+- Double or Nothing asks "Activate?" Yes or No first, then is a coin toss (`DoubleOrNothing`): 0 on one side, the doubled drinks on the other. It teeters on its edge first. No third "keep my drinks" button on the coin screen.
+- Confetti is drawn in code: `PopupFrame.throwConfetti(view)`. Don't use `confetti.gif`, it looks blurry.
+
 ## Game rules decided (don't "fix" these)
 
 - Lower numbers give higher odds of winning a class in Class Hunt and Crazy. This is intended.

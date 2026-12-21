@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.mydomain.countingdowngame.utils.PopupFrame xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:cardCornerRadius="20dp"
-    >
+    app:popupIcon="@drawable/target">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="400dp"
+        android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="20dp">
@@ -19,19 +18,9 @@
             android:layout_height="wrap_content"
             android:fontFamily="@font/viga"
             android:gravity="center"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp"
             android:text="Power Up"
             android:textColor="@color/bluedark"
-            android:textSize="35sp" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="2dp"
-            android:layout_marginStart="20dp"
-            android:layout_marginEnd="20dp"
-            android:alpha="0.2"
-            android:background="@color/bluedark" />
+            android:textSize="28sp" />
 
         <TextView
             android:id="@+id/powerup_description"
@@ -52,27 +41,12 @@
             android:layout_height="70dp"
             android:layout_marginTop="20dp"
             android:fontFamily="@font/viga"
-            android:background="@drawable/outlineforbutton"
+            android:background="@drawable/mode_card"
             android:text="Activate"
             android:textAllCaps="false"
             android:textColor="@color/bluedark"
             android:textSize="20sp"
             android:padding="12dp" />
 
-        <Button
-            android:id="@+id/btn_cancel_powerup"
-            android:layout_width="220dp"
-            android:layout_height="70dp"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="10dp"
-            android:fontFamily="@font/viga"
-            android:background="@drawable/outlineforbutton"
-            android:text="Cancel"
-            android:textAllCaps="false"
-            android:textColor="@color/bluedark"
-            android:textSize="20sp"
-            android:padding="12dp"
-            android:visibility="gone" />
-
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+</com.mydomain.countingdowngame.utils.PopupFrame>

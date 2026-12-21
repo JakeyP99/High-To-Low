@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.mydomain.countingdowngame.utils.PopupFrame xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:padding="16dp"
+    app:popupIcon="@drawable/dice">
+
+    <TextView
+        style="@style/PopupTitle"
+        android:text="Activate\nDouble or Nothing?" />
+
+    <TextView
+        android:id="@+id/offer_text"
+        style="@style/PopupText"
+        android:layout_marginTop="18dp"
+        android:layout_marginBottom="22dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp">
+
+        <TextView
+            android:id="@+id/btn_yes"
+            style="@style/PopupChoice"
+            android:text="Yes"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/btn_no"
+            style="@style/PopupChoice"
+            android:text="No"
+            android:textSize="20sp" />
+    </LinearLayout>
+</com.mydomain.countingdowngame.utils.PopupFrame>

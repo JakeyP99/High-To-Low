@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.mydomain.countingdowngame.utils.PopupFrame xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="550dp"
-    app:cardCornerRadius="24dp"
-    android:layout_gravity="center"
-    app:cardBackgroundColor="@color/white"
-    android:layout_margin="16dp">
+    android:layout_height="wrap_content"
+    app:popupIcon="@drawable/question"
+    app:popupFlip="true">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="550dp"
+        android:layout_height="470dp"
+        android:layout_weight="1"
         android:padding="20dp">
 
         <androidx.constraintlayout.widget.Guideline
@@ -28,14 +27,14 @@
             android:text="Quiz!"
             android:textAlignment="center"
             android:textColor="@color/bluedark"
-            android:textSize="35sp"
-            android:textStyle="bold"
+            android:textSize="28sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
         <View
             android:id="@+id/view_separator"
+            android:visibility="invisible"
             android:layout_width="match_parent"
             android:layout_height="2dp"
             android:layout_marginTop="10dp"
@@ -81,7 +80,7 @@
             android:layout_height="110dp"
             android:layout_marginEnd="5dp"
             android:layout_marginBottom="10dp"
-            android:background="@drawable/outlineforbutton"
+            android:background="@drawable/mode_card"
             android:fontFamily="@font/viga"
             android:textAllCaps="false"
             android:padding="10sp"
@@ -98,7 +97,7 @@
             android:layout_height="110dp"
             android:layout_marginStart="5dp"
             android:layout_marginBottom="10dp"
-            android:background="@drawable/outlineforbutton"
+            android:background="@drawable/mode_card"
             android:fontFamily="@font/viga"
             android:textAllCaps="false"
             android:padding="10sp"
@@ -116,7 +115,7 @@
             android:layout_height="110dp"
             android:layout_marginEnd="5dp"
             android:layout_marginBottom="15dp"
-            android:background="@drawable/outlineforbutton"
+            android:background="@drawable/mode_card"
             android:fontFamily="@font/viga"
             android:textAllCaps="false"
             android:padding="10sp"
@@ -134,7 +133,7 @@
             android:layout_marginStart="5dp"
             android:layout_marginBottom="15dp"
             android:padding="10sp"
-            android:background="@drawable/outlineforbutton"
+            android:background="@drawable/mode_card"
             android:fontFamily="@font/viga"
             android:textAllCaps="false"
             android:textColor="@color/bluedark"
@@ -150,7 +149,7 @@
             android:layout_width="160dp"
             android:layout_height="60dp"
             android:layout_marginBottom="20dp"
-            android:background="@drawable/outlineforbutton"
+            android:background="@drawable/mode_card"
             android:fontFamily="@font/viga"
             android:text="@string/Answer"
             android:textAllCaps="false"
@@ -167,7 +166,7 @@
             android:layout_width="160dp"
             android:layout_height="60dp"
             android:layout_marginBottom="10dp"
-            android:background="@drawable/outlineforbutton"
+            android:background="@drawable/mode_card"
             android:fontFamily="@font/viga"
             android:text="@string/continueTxt"
             android:textAllCaps="false"
@@ -205,7 +204,7 @@
             android:layout_width="240dp"
             android:layout_height="70dp"
             android:layout_marginBottom="15dp"
-            android:background="@drawable/outlineforbutton"
+            android:background="@drawable/mode_card"
             android:fontFamily="@font/viga"
             android:text="Continue Streak"
             android:textAllCaps="false"
@@ -220,7 +219,7 @@
             android:layout_width="240dp"
             android:layout_height="70dp"
             android:layout_marginBottom="20dp"
-            android:background="@drawable/outlineforbutton"
+            android:background="@drawable/mode_card"
             android:fontFamily="@font/viga"
             android:text="Give Drinks"
             android:textAllCaps="false"
@@ -229,51 +228,5 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
-
-        <!-- Confetti Gif overlays -->
-        <pl.droidsonroids.gif.GifImageView
-            android:id="@+id/confettiImageViewTL"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:src="@drawable/confetti"
-            android:visibility="invisible"
-            app:layout_constraintBottom_toBottomOf="@id/btnQuizAnswerTL"
-            app:layout_constraintEnd_toEndOf="@id/btnQuizAnswerTL"
-            app:layout_constraintStart_toStartOf="@id/btnQuizAnswerTL"
-            app:layout_constraintTop_toTopOf="@id/btnQuizAnswerTL" />
-
-        <pl.droidsonroids.gif.GifImageView
-            android:id="@+id/confettiImageViewTR"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:src="@drawable/confetti"
-            android:visibility="invisible"
-            app:layout_constraintBottom_toBottomOf="@id/btnQuizAnswerTR"
-            app:layout_constraintEnd_toEndOf="@id/btnQuizAnswerTR"
-            app:layout_constraintStart_toStartOf="@id/btnQuizAnswerTR"
-            app:layout_constraintTop_toTopOf="@id/btnQuizAnswerTR" />
-
-        <pl.droidsonroids.gif.GifImageView
-            android:id="@+id/confettiImageViewBL"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:src="@drawable/confetti"
-            android:visibility="invisible"
-            app:layout_constraintBottom_toBottomOf="@id/btnQuizAnswerBL"
-            app:layout_constraintEnd_toEndOf="@id/btnQuizAnswerBL"
-            app:layout_constraintStart_toStartOf="@id/btnQuizAnswerBL"
-            app:layout_constraintTop_toTopOf="@id/btnQuizAnswerBL" />
-
-        <pl.droidsonroids.gif.GifImageView
-            android:id="@+id/confettiImageViewBR"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:src="@drawable/confetti"
-            android:visibility="invisible"
-            app:layout_constraintBottom_toBottomOf="@id/btnQuizAnswerBR"
-            app:layout_constraintEnd_toEndOf="@id/btnQuizAnswerBR"
-            app:layout_constraintStart_toStartOf="@id/btnQuizAnswerBR"
-            app:layout_constraintTop_toTopOf="@id/btnQuizAnswerBR" />
-
     </androidx.constraintlayout.widget.ConstraintLayout>
-</androidx.cardview.widget.CardView>
+</com.mydomain.countingdowngame.utils.PopupFrame>

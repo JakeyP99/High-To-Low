@@ -17,8 +17,6 @@ import com.mydomain.countingdowngame.player.Player;
 import com.mydomain.countingdowngame.settings.GeneralSettingsLocalStore;
 import com.mydomain.countingdowngame.wildCards.WildCardProperties;
 
-import pl.droidsonroids.gif.GifImageView;
-
 public class WildCardDialogManager {
 
     private final MainActivityGame activity;
@@ -37,18 +35,16 @@ public class WildCardDialogManager {
         public final Button btnAnswer;
         public final Button btnContinue;
         public final Button[] answerButtons;
-        public final GifImageView[] confetti;
 
         public final View magicianStreakGroup;
         public final Button btnMagicianContinue;
         public final Button btnMagicianStop;
 
-        public DialogUI(TextView text, Button btnAnswer, Button btnContinue, Button[] answerButtons, GifImageView[] confetti, TextView title, View magicianStreakGroup, Button btnMagicianContinue, Button btnMagicianStop) {
+        public DialogUI(TextView text, Button btnAnswer, Button btnContinue, Button[] answerButtons, TextView title, View magicianStreakGroup, Button btnMagicianContinue, Button btnMagicianStop) {
             this.text = text;
             this.btnAnswer = btnAnswer;
             this.btnContinue = btnContinue;
             this.answerButtons = answerButtons;
-            this.confetti = confetti;
             this.title = title;
             this.magicianStreakGroup = magicianStreakGroup;
             this.btnMagicianContinue = btnMagicianContinue;
@@ -125,7 +121,7 @@ public class WildCardDialogManager {
     }
 
     private AlertDialog createDialog(View view) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.GamePopupTheme);
         builder.setView(view);
         AlertDialog dialog = builder.create();
         dialog.setCancelable(false);
@@ -142,12 +138,6 @@ public class WildCardDialogManager {
                         view.findViewById(R.id.btnQuizAnswerTR),
                         view.findViewById(R.id.btnQuizAnswerBL),
                         view.findViewById(R.id.btnQuizAnswerBR)
-                },
-                new GifImageView[]{
-                        view.findViewById(R.id.confettiImageViewTL),
-                        view.findViewById(R.id.confettiImageViewTR),
-                        view.findViewById(R.id.confettiImageViewBL),
-                        view.findViewById(R.id.confettiImageViewBR)
                 },
                 view.findViewById(R.id.textView),
                 view.findViewById(R.id.magician_streak_group),

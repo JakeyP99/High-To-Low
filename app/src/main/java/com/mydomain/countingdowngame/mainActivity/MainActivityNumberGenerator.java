@@ -9,10 +9,12 @@ import static com.mydomain.countingdowngame.mainActivity.classAbilities.PassiveA
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
+import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.view.animation.OvershootInterpolator;
 import android.view.animation.PathInterpolator;
 import android.widget.TextView;
 
@@ -40,16 +42,22 @@ import java.util.Set;
  */
 public class MainActivityNumberGenerator {
 
+    private static final int DANGER_NUMBER = 10;
+
     private final MainActivityGame activity;
     private final TextView numberCounterText;
     private final RecyclerView rouletteRecyclerView;
     private final Handler shuffleHandler;
+    private final RollButtonView rollButton;
     private ValueAnimator rouletteAnimator;
+    private YoYo.YoYoString shuffleAnimation;
 
     public MainActivityNumberGenerator(MainActivityGame activity, TextView numberCounterText) {
         this.activity = activity;
         this.numberCounterText = numberCounterText;
         this.rouletteRecyclerView = activity.findViewById(R.id.rouletteRecyclerView);
+        this.rollButton = activity.findViewById(R.id.btnGenerate);
+        rouletteRecyclerView.setClipToOutline(true); // Keeps the numbers inside the ring
         this.shuffleHandler = new Handler(Looper.getMainLooper());
     }
 
@@ -70,6 +78,7 @@ public class MainActivityNumberGenerator {
      */
     public void startNumberShuffleAnimation() {
         activity.disableButtons();
+        rollButton.setRolling(true);
         int originalNumber = Game.getInstance().getCurrentNumber();
         int targetNumber = Game.getInstance().nextNumber();
 
@@ -102,7 +111,8 @@ public class MainActivityNumberGenerator {
         // Clear any leftover class markers so they don't trigger accidentally
         Game.getInstance().getClassNumbers().clear();
 
-        final int shuffleDuration = 1500;
+        // Rolls take longer the closer the game is to ending
+        final int shuffleDuration = (int) (1500 + 1200 * RollButtonView.getTension(originalNumber));
         int initialShuffleInterval = originalNumber >= 1000 ? 30 : 50;
         final Random random = new Random();
 
@@ -209,7 +219,8 @@ public class MainActivityNumberGenerator {
     private void startRouletteScrollAnimation(int targetNumber) {
         float density = activity.getResources().getDisplayMetrics().density;
         int itemWidthPx = (int) (160 * density);
-        int containerWidth = activity.findViewById(R.id.btnGenerate).getWidth();
+        int inset = activity.getResources().getDimensionPixelSize(R.dimen.roulette_inset);
+        int containerWidth = rollButton.getWidth() - 2 * inset; // The strip itself hasn't been laid out yet
         int centerOffset = containerWidth / 2;
 
         int totalScroll = 50 * itemWidthPx + (itemWidthPx / 2) - centerOffset;
@@ -221,14 +232,15 @@ public class MainActivityNumberGenerator {
         animator.addUpdateListener(animation -> {
             int currentScroll = (int) animation.getAnimatedValue();
             LinearLayoutManager lm = (LinearLayoutManager) rouletteRecyclerView.getLayoutManager();
-            if (lm != null) lm.scrollToPositionWithOffset(0, -currentScroll);
+            // Scrolling from the nearest number means only the ones on screen are drawn
+            if (lm != null) lm.scrollToPositionWithOffset(currentScroll / itemWidthPx, -(currentScroll % itemWidthPx));
         });
 
         animator.addListener(new AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(Animator animation) {
                 setupRouletteUI(false);
-                revealFinalNumber(targetNumber, 0);
+                revealFinalNumber(targetNumber);
             }
         });
 
@@ -240,7 +252,7 @@ public class MainActivityNumberGenerator {
     // SHARED FINALIZATION
     //------------------------------------------------------------------------------------------------------------------
 
-    private void revealFinalNumber(int targetNumber, int delayMillis) {
+    private void revealFinalNumber(int targetNumber) {
         int previousNumber = Game.getInstance().getPreviousNumber();
         Player currentPlayer = Game.getInstance().getCurrentPlayer();
 
@@ -251,6 +263,8 @@ public class MainActivityNumberGenerator {
         SharedMainActivity.setTextViewSizeBasedOnInt(numberCounterText, display);
 
         MainActivityGame.updateNumberColor();
+        rollButton.setRolling(false);
+        long holdMillis = showLanding(previousNumber, targetNumber);
 
         // Delay the logic that shows prompts/effects so the user "lands" on the number first
         shuffleHandler.postDelayed(() -> {
@@ -276,7 +290,60 @@ public class MainActivityNumberGenerator {
             } else {
                 finalizeTurn(targetNumber);
             }
-        }, delayMillis);
+        }, holdMillis);
+    }
+
+    // Slams the number down and returns how long to hold it on screen, which is longer when 0 was more likely
+    private long showLanding(int previousNumber, int targetNumber) {
+        float tension = RollButtonView.getTension(previousNumber);
+        float drop = previousNumber == 0 ? 0 : 1 - (float) targetNumber / previousNumber;
+
+        float slamSize = 1.2f + 0.8f * drop;
+        numberCounterText.setScaleX(slamSize);
+        numberCounterText.setScaleY(slamSize);
+        numberCounterText.animate().scaleX(1).scaleY(1).setDuration(300).setInterpolator(new OvershootInterpolator(2));
+        rollButton.slam();
+        if (drop > 0.8f || tension > 0.6f) activity.btnUtils.vibrateDevice();
+        if (drop > 0.8f) shakeScreen();
+
+        if (targetNumber == 0) {
+            rollButton.drinkUp();
+            return 400; // The losing animation follows straight away
+        }
+
+        String callout = getCallout(previousNumber, targetNumber, drop);
+        // Long enough to read a callout, and longer when it's tense
+        long holdMillis = (long) ((callout == null ? 500 : 1000) + (callout == null ? 1000 : 500) * tension);
+        if (callout != null) showCallout(callout, holdMillis);
+        return holdMillis;
+    }
+
+    // A reaction to the memorable rolls, or null for an ordinary one
+    private static String getCallout(int previousNumber, int targetNumber, float drop) {
+        if (targetNumber == 69) return "Nice.";
+        if (targetNumber == previousNumber) return targetNumber == 1 ? "Still alive!" : "Didn't budge!";
+        if (targetNumber == 1) return "One left!";
+        if (previousNumber <= DANGER_NUMBER) return "Phew!";
+        if (drop > 0.9f) return "Timber!";
+        if (targetNumber <= DANGER_NUMBER) return "Uh oh...";
+        return null;
+    }
+
+    private void showCallout(String message, long holdMillis) {
+        TextView callout = activity.findViewById(R.id.calloutText);
+        callout.setText(message);
+        callout.setRotation(-14);
+        callout.setScaleX(0.3f);
+        callout.setScaleY(0.3f);
+        callout.animate().alpha(1).scaleX(1).scaleY(1).rotation(-5).setStartDelay(120).setDuration(220)
+                .setInterpolator(new OvershootInterpolator(3))
+                .withEndAction(() -> callout.animate().alpha(0).setStartDelay(holdMillis - 540).setDuration(150));
+    }
+
+    private void shakeScreen() {
+        float distance = 9 * activity.getResources().getDisplayMetrics().density;
+        ObjectAnimator.ofFloat(activity.findViewById(R.id.root), View.TRANSLATION_X,
+                0, distance, -distance, distance * 0.6f, -distance * 0.6f, distance * 0.3f, 0).setDuration(380).start();
     }
 
     private void applyPassiveAbilities(Player player, int target, int previous) {
@@ -348,10 +415,11 @@ public class MainActivityNumberGenerator {
                 float progress = (float) shuffleTime / shuffleDuration;
                 currentInterval = (int) (initialInterval + (progress * progress * 250));
 
-                YoYo.with(Techniques.Pulse).duration(currentInterval).playOn(numberCounterText);
+                shuffleAnimation = YoYo.with(Techniques.Pulse).duration(currentInterval).playOn(numberCounterText);
                 shuffleHandler.postDelayed(this, currentInterval);
             } else {
-                revealFinalNumber(targetNumber, 200);
+                if (shuffleAnimation != null) shuffleAnimation.stop();
+                revealFinalNumber(targetNumber);
             }
         }
     }

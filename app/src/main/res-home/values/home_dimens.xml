@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Short phones: a smaller wheel leaves room for the buttons -->
+    <dimen name="home_wheel_size">150dp</dimen>
+    <dimen name="home_wheel_gap">16dp</dimen>
+</resources>

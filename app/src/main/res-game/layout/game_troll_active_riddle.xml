@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.mydomain.countingdowngame.utils.PopupFrame xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/rounded_background"
     android:gravity="center"
-    android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="24dp"
+    app:popupIcon="@drawable/troll">
 
     <!-- Header Section -->
     <TextView
@@ -14,19 +13,10 @@
         android:layout_height="wrap_content"
         android:fontFamily="@font/viga"
         android:layout_gravity="center"
-        android:paddingTop="10dp"
-        android:text="Troll's Active!"
+        android:text="Troll's Riddle"
         android:textAlignment="center"
         android:textColor="@color/bluedark"
-        android:textSize="30sp" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="2dp"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginVertical="10dp"
-        android:background="@color/bluedark"
-        android:alpha="0.2" />
+        android:textSize="28sp" />
 
     <!-- Step 1: The Riddle -->
     <LinearLayout
@@ -72,7 +62,7 @@
             android:layout_width="140dp"
             android:layout_height="60dp"
             android:layout_marginTop="32dp"
-            android:background="@drawable/outlineforbutton"
+            android:background="@drawable/mode_card"
             android:fontFamily="@font/viga"
             android:text="Answer"
             android:textAllCaps="false"
@@ -136,7 +126,7 @@
                 android:padding="10dp"
                 android:focusable="true"
                 android:focusableInTouchMode="true"
-                android:background="@drawable/outlineforbutton"
+                android:background="@drawable/mode_card"
                 android:fontFamily="@font/viga"
                 android:text="P1"
                 android:textAllCaps="false"
@@ -156,7 +146,7 @@
                 android:padding="10dp"
                 android:focusable="true"
                 android:focusableInTouchMode="true"
-                android:background="@drawable/outlineforbutton"
+                android:background="@drawable/mode_card"
                 android:fontFamily="@font/viga"
                 android:text="P2"
                 android:textAllCaps="false"
@@ -170,7 +160,7 @@
             android:layout_width="match_parent"
             android:layout_height="65dp"
             android:layout_marginTop="12dp"
-            android:background="@drawable/outlineforbutton"
+            android:background="@drawable/mode_card"
             android:fontFamily="@font/viga"
             android:text="No one"
             android:textAllCaps="false"
@@ -178,4 +168,4 @@
             android:textSize="25sp" />
     </LinearLayout>
 
-</LinearLayout>
+</com.mydomain.countingdowngame.utils.PopupFrame>

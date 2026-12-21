@@ -1,8 +1,9 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.mydomain.countingdowngame.utils.PopupFrame xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="30dp">
+    android:padding="30dp"
+    app:popupIcon="@drawable/pencil">
 
     <TextView
         android:layout_width="match_parent"
@@ -10,8 +11,7 @@
         android:text="Edit Name"
         android:textColor="@color/bluedark"
         android:fontFamily="@font/viga"
-        android:textSize="30sp"
-        android:textStyle="bold"
+        android:textSize="28sp"
         android:gravity="center"
         android:layout_marginBottom="20dp"/>
 
@@ -37,10 +37,10 @@
         android:layout_height="65dp"
         android:layout_marginTop="30dp"
         android:text="OK"
-        android:background="@drawable/outlineforbutton"
+        android:background="@drawable/mode_card"
         android:textColor="@color/bluedark"
         android:fontFamily="@font/viga"
         android:textAllCaps="false"
         android:textSize="25sp" />
 
-</LinearLayout>
+</com.mydomain.countingdowngame.utils.PopupFrame>

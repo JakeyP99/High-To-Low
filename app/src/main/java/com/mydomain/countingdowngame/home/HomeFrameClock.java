@@ -8,10 +8,10 @@ import android.view.View;
 /**
  * Timing for views that animate by redrawing themselves. They only redraw while on screen.
  */
-class HomeFrameClock {
+public class HomeFrameClock {
     private long lastFrame;
 
-    float secondsSinceLastFrame() {
+    public float secondsSinceLastFrame() {
         long now = SystemClock.uptimeMillis();
         // Capped so nothing jumps when returning to the screen
         float seconds = lastFrame == 0 ? 0 : Math.min((now - lastFrame) / 1000f, 0.05f);
@@ -19,7 +19,7 @@ class HomeFrameClock {
         return seconds;
     }
 
-    void scheduleNextFrame(View view) {
+    public void scheduleNextFrame(View view) {
         // Stay still if the player has turned off animations on their phone
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled()) {
             view.postInvalidateOnAnimation();

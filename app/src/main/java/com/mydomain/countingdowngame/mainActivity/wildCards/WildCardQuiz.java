@@ -11,6 +11,7 @@ import com.mydomain.countingdowngame.game.Game;
 import com.mydomain.countingdowngame.mainActivity.MainActivityGame;
 import com.mydomain.countingdowngame.mainActivity.SharedMainActivity;
 import com.mydomain.countingdowngame.player.Player;
+import com.mydomain.countingdowngame.utils.PopupFrame;
 import com.mydomain.countingdowngame.wildCards.WildCardProperties;
 
 import java.util.Arrays;
@@ -19,7 +20,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 
-import pl.droidsonroids.gif.GifImageView;
 
 /**
  * Handles the logic and UI for the Quiz WildCard.
@@ -104,7 +104,6 @@ public class WildCardQuiz {
         }
 
         new Handler().postDelayed(() -> {
-            hideConfetti();
             finalizeQuiz(correct);
         }, 1500);
     }
@@ -188,7 +187,7 @@ public class WildCardQuiz {
 
     private void applySuccessFeedback(int index) {
         if (ui.answerButtons[index] != null) ui.answerButtons[index].setBackgroundResource(R.drawable.buttonhighlightgreen);
-        if (ui.confetti[index] != null) ui.confetti[index].setVisibility(View.VISIBLE);
+        if (ui.answerButtons[index] != null) PopupFrame.throwConfetti(ui.answerButtons[index]);
         AudioManager.getInstance().playConfettiSound(activity);
     }
 
@@ -245,9 +244,5 @@ public class WildCardQuiz {
     private void hideAllChoices() {
         if (ui.btnAnswer != null) ui.btnAnswer.setVisibility(View.GONE);
         for (Button b : ui.answerButtons) if (b != null) b.setVisibility(View.GONE);
-    }
-
-    private void hideConfetti() {
-        for (GifImageView gif : ui.confetti) if (gif != null) gif.setVisibility(View.GONE);
     }
 }

@@ -17,19 +17,12 @@ import static com.mydomain.countingdowngame.mainActivity.MainActivityGame.drinkN
 import static com.mydomain.countingdowngame.mainActivity.MainActivityGame.isFirstTurn;
 import static com.mydomain.countingdowngame.mainActivity.classAbilities.RuneTracingView.generateRandomRune;
 
-import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
-import android.animation.ObjectAnimator;
 import android.app.AlertDialog;
-import android.graphics.Color;
 import android.graphics.Path;
-import android.graphics.drawable.GradientDrawable;
 import android.os.CountDownTimer;
 import android.os.Handler;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -55,16 +48,10 @@ import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
 
-import pl.droidsonroids.gif.GifImageView;
 
 public class ActiveAbilities extends ButtonUtilsActivity {
     static Game game = Game.getInstance();
     private static MainActivityGame activity;
-    private static boolean gamblerFlipped = false;
-    private static boolean opponentFlipped = false;
-    private static int currentRound = 0;
-    private static int totalRounds = 0;
-    private static int currentPenalty = 0;
     private static boolean startMiniGame = false;
 
     public static void setActivity(MainActivityGame activityInstance) {
@@ -72,20 +59,15 @@ public class ActiveAbilities extends ButtonUtilsActivity {
     }
 
     public static void resetStaticState() {
-        gamblerFlipped = false;
-        opponentFlipped = false;
-        currentRound = 0;
-        totalRounds = 0;
-        currentPenalty = 0;
         startMiniGame = false;
     }
 
 
-    private static void hideAbilityButton() {
+    static void hideAbilityButton() {
         if (activity != null) {
             View btnClassAbility = activity.findViewById(R.id.btnClassAbility);
             if (btnClassAbility != null) {
-                btnClassAbility.setVisibility(View.INVISIBLE);
+                btnClassAbility.setVisibility(View.GONE);
             }
         }
     }
@@ -97,7 +79,7 @@ public class ActiveAbilities extends ButtonUtilsActivity {
         EditText editCurrentNumberText = dialogView.findViewById(editCurrentNumberTextView);
         Button submitButton = dialogView.findViewById(R.id.btn_submit);
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.GamePopupTheme);
         builder.setView(dialogView);
 
         AlertDialog dialog = builder.create();
@@ -313,7 +295,7 @@ public class ActiveAbilities extends ButtonUtilsActivity {
 
         setupTrollDialogInitialState(targets, riddle, targetsTv, riddleTv, answerTv, btnPlayer1Correct, btnPlayer2Correct, btnBothWrong);
 
-        AlertDialog dialog = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme)
+        AlertDialog dialog = new AlertDialog.Builder(activity, R.style.GamePopupTheme)
                 .setView(dialogView)
                 .setCancelable(false)
                 .create();
@@ -455,7 +437,7 @@ public class ActiveAbilities extends ButtonUtilsActivity {
 
         answerEt.setVisibility(GONE);
 
-        AlertDialog dialog = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme)
+        AlertDialog dialog = new AlertDialog.Builder(activity, R.style.GamePopupTheme)
                 .setView(dialogView)
                 .setCancelable(false)
                 .create();
@@ -583,7 +565,7 @@ public class ActiveAbilities extends ButtonUtilsActivity {
         actionBtn.setText("Start");
         statusTv.setText("Study the magical rune!");
 
-        AlertDialog dialog = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme)
+        AlertDialog dialog = new AlertDialog.Builder(activity, R.style.GamePopupTheme)
                 .setView(dialogView)
                 .setCancelable(false)
                 .create();
@@ -674,7 +656,7 @@ public class ActiveAbilities extends ButtonUtilsActivity {
     }
 
     private static AlertDialog showMemoryDialog(View view) {
-        AlertDialog dialog = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme).setView(view).setCancelable(false).create();
+        AlertDialog dialog = new AlertDialog.Builder(activity, R.style.GamePopupTheme).setView(view).setCancelable(false).create();
         dialog.show();
         return dialog;
     }
@@ -805,306 +787,11 @@ public class ActiveAbilities extends ButtonUtilsActivity {
     }
 
     private static void showOpponentDialog(List<Player> opponents) {
-        activity.mainActivityDialog.showOpponentDialog("Gambler's Active:", opponents, ActiveAbilities::showGamblerGameSelection);
+        activity.mainActivityDialog.showOpponentDialog("Pick your rival", opponents, ActiveAbilities::showGamblerGameSelection);
     }
 
     private static void showGamblerGameSelection(Player opponent) {
-        LayoutInflater inflater = activity.getLayoutInflater();
-        View dialogView = inflater.inflate(R.layout.game_gambler_game_selection, null);
-
-        View btnHighCard = dialogView.findViewById(R.id.btn_high_card);
-        View btnRedBlack = dialogView.findViewById(R.id.btn_red_black);
-        View btnTheOdds = dialogView.findViewById(R.id.btn_the_odds);
-
-        final int[] selectedBet = {0}; // Start with 0 to force selection or default to 1
-
-        Button[] betButtons = {
-                dialogView.findViewById(R.id.btn_bet_1),
-                dialogView.findViewById(R.id.btn_bet_2),
-                dialogView.findViewById(R.id.btn_bet_3),
-                dialogView.findViewById(R.id.btn_bet_4),
-                dialogView.findViewById(R.id.btn_bet_5)
-        };
-
-        for (int i = 0; i < betButtons.length; i++) {
-            int betVal = i + 1;
-            Button btn = betButtons[i];
-            btn.setOnClickListener(v -> {
-                selectedBet[0] = betVal;
-                // Highlight selected button, reset others
-                for (Button b : betButtons) {
-                    b.setBackgroundResource(R.drawable.outlineforbutton);
-                    b.setAlpha(0.5f);
-                }
-                btn.setAlpha(1.0f);
-                btn.setBackgroundResource(R.drawable.buttonhighlight);
-            });
-        }
-
-        // Set default selection to 1
-        betButtons[0].performClick();
-
-        AlertDialog dialog = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme)
-                .setView(dialogView)
-                .setCancelable(true)
-                .create();
-
-        activity.btnUtils.setButton(btnHighCard, () -> {
-            hideAbilityButton();
-            dialog.dismiss();
-            showHighCardDuelUI(opponent, selectedBet[0]);
-        });
-
-        activity.btnUtils.setButton(btnRedBlack, () -> {
-            hideAbilityButton();
-            dialog.dismiss();
-            showRedOrBlackUI(opponent, selectedBet[0]);
-        });
-
-        activity.btnUtils.setButton(btnTheOdds, () -> {
-            hideAbilityButton();
-            dialog.dismiss();
-            showTheOddsUI(opponent, selectedBet[0]);
-        });
-
-        dialog.show();
-    }
-
-    private static void showHighCardDuelUI(final Player opponent, final int bet) {
-        gamblerFlipped = false;
-        opponentFlipped = false;
-        AudioManager.getInstance().playSoundEffects(activity, GAMBLER);
-
-        Random r = new Random();
-        final int gamblerCard = r.nextInt(12) + 2; // 2-13 (10, J, Q, K)
-        int tempOpponentCard = r.nextInt(12) + 2;
-        while (tempOpponentCard == gamblerCard) {
-            tempOpponentCard = r.nextInt(12) + 2;
-        }
-        final int opponentCard = tempOpponentCard;
-
-        LayoutInflater inflater = activity.getLayoutInflater();
-        View dialogView = inflater.inflate(R.layout.game_gambler_high_card_duel, null);
-
-        View gamblerCardContainer = dialogView.findViewById(R.id.gambler_card_container);
-        View opponentCardContainer = dialogView.findViewById(R.id.opponent_card_container);
-        TextView gamblerCardTv = dialogView.findViewById(R.id.gambler_card_text);
-        TextView opponentCardTv = dialogView.findViewById(R.id.opponent_card_text);
-        ImageView gamblerCardIv = dialogView.findViewById(R.id.gambler_card_image);
-        ImageView opponentCardIv = dialogView.findViewById(R.id.opponent_card_image);
-        TextView resultTv = dialogView.findViewById(R.id.duel_result_text);
-        Button finishBtn = dialogView.findViewById(R.id.btn_finish_duel);
-
-        final Player currentPlayer = game.getCurrentPlayer();
-        gamblerCardTv.setText(currentPlayer.getName());
-        opponentCardTv.setText(opponent.getName());
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
-        builder.setView(dialogView);
-        builder.setCancelable(false);
-        AlertDialog dialog = builder.create();
-
-        activity.btnUtils.setButton(gamblerCardContainer, () -> {
-            if (!gamblerFlipped) {
-                gamblerFlipped = true;
-                flipCard(gamblerCardContainer, gamblerCardTv, gamblerCardIv, gamblerCard, () -> checkDuelResult(gamblerCard, opponentCard, resultTv, finishBtn, currentPlayer, opponent, bet));
-            }
-        });
-
-        activity.btnUtils.setButton(opponentCardContainer, () -> {
-            if (!opponentFlipped) {
-                opponentFlipped = true;
-                flipCard(opponentCardContainer, opponentCardTv, opponentCardIv, opponentCard, () -> checkDuelResult(gamblerCard, opponentCard, resultTv, finishBtn, currentPlayer, opponent, bet));
-            }
-        });
-
-        activity.btnUtils.setButton(finishBtn, () -> {
-            dialog.dismiss();
-            markAbilityUsed(GAMBLER, currentPlayer);
-            AudioManager.getInstance().playSoundEffects(activity, GAMBLER);
-        });
-
-        dialog.show();
-    }
-
-    private static void showRedOrBlackUI(final Player opponent, final int bet) {
-        currentRound = 1;
-        totalRounds = bet;
-        currentPenalty = bet;
-        AudioManager.getInstance().playSoundEffects(activity, GAMBLER);
-
-        LayoutInflater inflater = activity.getLayoutInflater();
-        View dialogView = inflater.inflate(R.layout.game_gambler_red_or_black, null);
-
-        TextView penaltyTv = dialogView.findViewById(R.id.penalty_text);
-        TextView roundTv = dialogView.findViewById(R.id.round_text);
-        View cardContainer = dialogView.findViewById(R.id.card_container);
-        ImageView cardIv = dialogView.findViewById(R.id.card_image);
-        TextView cardValueTv = dialogView.findViewById(R.id.card_value_text);
-        GifImageView confettiGif = dialogView.findViewById(R.id.confetti_gif);
-        Button btnRed = dialogView.findViewById(R.id.btn_red);
-        Button btnBlack = dialogView.findViewById(R.id.btn_black);
-        TextView resultMsgTv = dialogView.findViewById(R.id.result_message);
-        Button finishBtn = dialogView.findViewById(R.id.btn_finish);
-
-        // Reset shading for the buttons (and mutate to prevent leakage to other gamblers)
-        if (btnRed.getBackground() instanceof GradientDrawable) {
-            ((GradientDrawable) btnRed.getBackground().mutate()).setColor(Color.TRANSPARENT);
-        }
-        if (btnBlack.getBackground() instanceof GradientDrawable) {
-            ((GradientDrawable) btnBlack.getBackground().mutate()).setColor(Color.TRANSPARENT);
-        }
-
-        penaltyTv.setText("Penalty: " + currentPenalty + " drinks");
-        roundTv.setText("Round " + currentRound + " of " + totalRounds);
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
-        builder.setView(dialogView);
-        builder.setCancelable(false);
-        AlertDialog dialog = builder.create();
-
-        final Player gambler = game.getCurrentPlayer();
-
-        activity.btnUtils.setButton(btnRed, () -> {
-            boolean isRedChoice = new Random().nextBoolean();
-            int cardVal = new Random().nextInt(13) + 1;
-            handleGuess(true, isRedChoice, cardVal, cardIv, cardValueTv, btnRed, btnBlack, resultMsgTv, finishBtn, penaltyTv, roundTv, confettiGif, cardContainer, gambler, opponent);
-        });
-
-        activity.btnUtils.setButton(btnBlack, () -> {
-            boolean isRedChoice = new Random().nextBoolean();
-            int cardVal = new Random().nextInt(13) + 1;
-            handleGuess(false, isRedChoice, cardVal, cardIv, cardValueTv, btnRed, btnBlack, resultMsgTv, finishBtn, penaltyTv, roundTv, confettiGif, cardContainer, gambler, opponent);
-        });
-
-        activity.btnUtils.setButton(finishBtn, () -> {
-            dialog.dismiss();
-            markAbilityUsed(GAMBLER, gambler);
-            AudioManager.getInstance().playSoundEffects(activity, GAMBLER);
-        });
-
-        dialog.show();
-    }
-
-    private static void handleGuess(boolean guessedRed, boolean isRed, int value, ImageView cardIv, TextView cardValueTv,
-                                    Button btnRed, Button btnBlack, TextView resultMsgTv, Button finishBtn,
-                                    TextView penaltyTv, TextView roundTv, GifImageView confettiGif,
-                                    View cardContainer, Player gambler, Player opponent) {
-        btnRed.setEnabled(false);
-        btnBlack.setEnabled(false);
-
-        // Selection feedback on the button
-        if (guessedRed) {
-            if (btnRed.getBackground() instanceof GradientDrawable) {
-                ((GradientDrawable) btnRed.getBackground().mutate()).setColor(Color.parseColor("#40FF0000"));
-            }
-        } else {
-            if (btnBlack.getBackground() instanceof GradientDrawable) {
-                ((GradientDrawable) btnBlack.getBackground().mutate()).setColor(Color.parseColor("#40000000"));
-            }
-        }
-
-        flipCardForGambler(cardIv, cardValueTv, isRed, value, () -> {
-            if (guessedRed == isRed) {
-                // Win round
-                currentPenalty--;
-                penaltyTv.setText("Penalty: " + currentPenalty + " drinks");
-
-                // Show confetti
-                confettiGif.setVisibility(VISIBLE);
-                new Handler().postDelayed(() -> confettiGif.setVisibility(GONE), 2000);
-
-                // Hand out drink to opponent
-                opponent.incrementDrinksTakenByGambler(1);
-                gambler.incrementDrinksHandedOutByGambler(1);
-
-                if (currentPenalty == 0) {
-                    // Show confetti
-                    confettiGif.setVisibility(VISIBLE);
-                    new Handler().postDelayed(() -> confettiGif.setVisibility(GONE), 2000);
-
-                    new Handler().postDelayed(() -> {
-                        String drinksText = totalRounds == 1 ? "drink" : "drinks";
-                        resultMsgTv.setText("Perfect Win!\n" + gambler.getName() + " drinks 0.\n" + opponent.getName() + " takes " + totalRounds + " " + drinksText + ".");
-                        resultMsgTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 25);
-                        resultMsgTv.setVisibility(VISIBLE);
-                        finishBtn.setVisibility(VISIBLE);
-                        penaltyTv.setVisibility(GONE);
-                        roundTv.setVisibility(GONE);
-                        cardContainer.setVisibility(GONE);
-                        btnRed.setVisibility(GONE);
-                        btnBlack.setVisibility(GONE);
-                    }, 1500);
-                } else {
-                    currentRound++;
-                    new Handler().postDelayed(() -> {
-                        // Reset buttons and card for next round
-                        if (btnRed.getBackground() instanceof GradientDrawable) {
-                            ((GradientDrawable) btnRed.getBackground().mutate()).setColor(Color.TRANSPARENT);
-                        }
-                        if (btnBlack.getBackground() instanceof GradientDrawable) {
-                            ((GradientDrawable) btnBlack.getBackground().mutate()).setColor(Color.TRANSPARENT);
-                        }
-
-                        cardIv.setImageResource(R.drawable.duel_card_back);
-                        cardIv.setBackgroundResource(0);
-                        cardValueTv.setVisibility(GONE);
-                        roundTv.setText("Round " + currentRound + " of " + totalRounds);
-                        btnRed.setEnabled(true);
-                        btnBlack.setEnabled(true);
-                    }, 2000);
-                }
-            } else {
-                // Lose round
-                gambler.incrementDrinksTakenByGambler(currentPenalty);
-                int othersDrinks = totalRounds - currentPenalty;
-                String gamblerDrinksText = currentPenalty == 1 ? "drink" : "drinks";
-                String othersDrinksText = othersDrinks == 1 ? "drink" : "drinks";
-
-                new Handler().postDelayed(() -> {
-                    resultMsgTv.setText("Lost!\n" + gambler.getName() + " must take " + currentPenalty + " " + gamblerDrinksText + ".\n" + opponent.getName() + " takes " + othersDrinks + " " + othersDrinksText + ".");
-                    resultMsgTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
-                    resultMsgTv.setVisibility(VISIBLE);
-                    finishBtn.setVisibility(VISIBLE);
-                    penaltyTv.setVisibility(GONE);
-                    roundTv.setVisibility(GONE);
-                    btnRed.setVisibility(GONE);
-                    btnBlack.setVisibility(GONE);
-                    cardContainer.setVisibility(GONE);
-                }, 1500);
-            }
-        });
-    }
-
-    private static void flipCardForGambler(ImageView cardIv, TextView cardValueTv, boolean isRed, int value, Runnable onEnd) {
-        ObjectAnimator oa1 = ObjectAnimator.ofFloat(cardIv, "scaleX", 1f, 0f);
-        ObjectAnimator oa2 = ObjectAnimator.ofFloat(cardIv, "scaleX", 0f, 1f);
-        oa1.setInterpolator(new AccelerateDecelerateInterpolator());
-        oa2.setInterpolator(new AccelerateDecelerateInterpolator());
-        oa1.setDuration(250);
-        oa2.setDuration(250);
-
-        oa1.addListener(new AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(Animator animation) {
-                super.onAnimationEnd(animation);
-                cardIv.setImageResource(0);
-                cardIv.setBackgroundResource(R.drawable.duel_card_front);
-                cardValueTv.setText(getCardName(value));
-                cardValueTv.setTextColor(isRed ? Color.RED : Color.BLACK);
-                cardValueTv.setVisibility(VISIBLE);
-                oa2.start();
-            }
-        });
-
-        oa2.addListener(new AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(Animator animation) {
-                super.onAnimationEnd(animation);
-                if (onEnd != null) onEnd.run();
-            }
-        });
-        oa1.start();
+        new GamblerGames(activity, game.getCurrentPlayer(), opponent).chooseGame();
     }
 
     public static void activateActiveAbility() {
@@ -1157,23 +844,23 @@ public class ActiveAbilities extends ButtonUtilsActivity {
     public static void updateClassAbilityButton(Player currentPlayer) {
         View btnClassAbility = activity.findViewById(R.id.btnClassAbility);
         if (MainActivityGame.soldierActiveTurns > 0 || Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
-            btnClassAbility.setVisibility(View.INVISIBLE);
+            btnClassAbility.setVisibility(View.GONE);
             return;
         }
 
         TextView labelAbilityTitle = activity.findViewById(R.id.labelAbilityTitle);
-        TextView labelAbilityDesc = activity.findViewById(R.id.labelAbilityDesc);
+        TextView labelAbilityCooldown = activity.findViewById(R.id.labelAbilityCooldown);
         ImageView iconAbility = activity.findViewById(R.id.iconAbility);
+
+        labelAbilityCooldown.setVisibility(View.GONE);
 
         if (currentPlayer.isClassConsumed()) {
             List<String> available = getAvailableAbilities(currentPlayer);
             if (available.isEmpty()) {
-                btnClassAbility.setVisibility(View.INVISIBLE);
+                btnClassAbility.setVisibility(View.GONE);
             } else {
                 btnClassAbility.setVisibility(View.VISIBLE);
-                labelAbilityTitle.setText("Consumed");
-                labelAbilityDesc.setText("The Troll ate your active!");
-                labelAbilityDesc.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+                labelAbilityTitle.setText("The Troll ate your active!");
                 iconAbility.setImageResource(R.drawable.eat);
                 btnClassAbility.setEnabled(false);
                 btnClassAbility.setAlpha(0.5f);
@@ -1186,24 +873,45 @@ public class ActiveAbilities extends ButtonUtilsActivity {
         List<String> availableClasses = getAvailableAbilities(currentPlayer);
 
         if (availableClasses.isEmpty()) {
-            btnClassAbility.setVisibility(View.INVISIBLE);
+            showCooldown(currentPlayer, btnClassAbility, labelAbilityTitle, labelAbilityCooldown, iconAbility);
             return;
         }
 
         if (availableClasses.size() > 1) {
-            labelAbilityTitle.setText("Multiple Abilities");
-            labelAbilityDesc.setText("Tap to choose which one to activate");
+            labelAbilityTitle.setText("Choose an ability");
             iconAbility.setImageResource(R.drawable.swissarmyknife);
         } else {
             String classChoice = availableClasses.get(0);
             labelAbilityTitle.setText(getClassActiveButtonText(classChoice));
-            labelAbilityDesc.setText(activity.mainActivityDialog.getClassActiveDescription(classChoice));
             iconAbility.setImageResource(com.mydomain.countingdowngame.playerChoice.playerChoiceComplimentary.getClassIcon(classChoice));
         }
 
         btnClassAbility.setVisibility(View.VISIBLE);
+    }
 
-        labelAbilityDesc.postDelayed(() -> labelAbilityDesc.setSelected(true), 2000);
+    // Fades the card with the turns left on it, or hides it if no ability is coming back
+    private static void showCooldown(Player player, View card, TextView title, TextView badge, ImageView icon) {
+        String nextClass = null;
+        for (String classChoice : player.getClassChoices()) {
+            int turns = player.getClassCooldown(classChoice);
+            boolean comesBack = AbilityComplimentary.getClassCooldown(classChoice) < AbilityComplimentary.ONCE_PER_GAME;
+            if (turns > 0 && comesBack && (nextClass == null || turns < player.getClassCooldown(nextClass))) {
+                nextClass = classChoice;
+            }
+        }
+        if (nextClass == null) {
+            card.setVisibility(View.GONE);
+            return;
+        }
+
+        int turns = player.getClassCooldown(nextClass);
+        title.setText(getClassActiveButtonText(nextClass));
+        badge.setText(turns == 1 ? "1 turn" : turns + " turns");
+        badge.setVisibility(View.VISIBLE);
+        icon.setImageResource(com.mydomain.countingdowngame.playerChoice.playerChoiceComplimentary.getClassIcon(nextClass));
+        card.setVisibility(View.VISIBLE);
+        card.setEnabled(false);
+        card.setAlpha(0.5f);
     }
 
     public static String getClassActiveButtonText(String classChoice) {
@@ -1235,15 +943,11 @@ public class ActiveAbilities extends ButtonUtilsActivity {
     }
 
     private static void showActiveAbilitySelector(Player currentPlayer, List<String> classes) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.GamePopupTheme);
         LayoutInflater inflater = activity.getLayoutInflater();
         View dialogView = inflater.inflate(R.layout.game_grid_selection_dialog, null); // Reuse opponent layout (it's a grid/list)
-
-        TextView selectOpponentTextView = dialogView.findViewById(R.id.title_select_opponent);
         TextView titleTextView = dialogView.findViewById(R.id.title_text_view);
-
-        selectOpponentTextView.setVisibility(View.GONE);
-        titleTextView.setText("Choose Active:");
+        titleTextView.setText("Choose an ability");
 
         RecyclerView recyclerView = dialogView.findViewById(R.id.listViewOpponents);
         recyclerView.setLayoutManager(new androidx.recyclerview.widget.GridLayoutManager(activity, 2));
@@ -1320,167 +1024,9 @@ public class ActiveAbilities extends ButtonUtilsActivity {
         }
     }
 
-    private static void markAbilityUsed(String className, Player player) {
+    static void markAbilityUsed(String className, Player player) {
         player.setUsedActiveAbility(true);
         player.setClassCooldown(className, AbilityComplimentary.getClassCooldown(className));
-    }
-
-    private static void showTheOddsUI(final Player opponent, final int bet) {
-        AudioManager.getInstance().playSoundEffects(activity, GAMBLER);
-
-        LayoutInflater inflater = activity.getLayoutInflater();
-        View dialogView = inflater.inflate(R.layout.game_gambler_the_odds, null);
-
-        TextView gamblerCardVal = dialogView.findViewById(R.id.gambler_card_val);
-        View opponentCardContainer = dialogView.findViewById(R.id.opponent_card_container);
-        TextView opponentCardVal = dialogView.findViewById(R.id.opponent_card_val);
-        ImageView opponentCardIv = dialogView.findViewById(R.id.opponent_card_img);
-        View choicesContainer = dialogView.findViewById(R.id.choice_buttons_container);
-        Button btnHigher = dialogView.findViewById(R.id.btn_higher);
-        Button btnEqual = dialogView.findViewById(R.id.btn_equal);
-        Button btnLower = dialogView.findViewById(R.id.btn_lower);
-        TextView resultTv = dialogView.findViewById(R.id.game_result_text);
-        Button finishBtn = dialogView.findViewById(R.id.btn_finish);
-        TextView betPrompt = dialogView.findViewById(R.id.bet_prompt);
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
-        builder.setView(dialogView);
-        builder.setCancelable(false);
-        AlertDialog dialog = builder.create();
-
-        // Generate random base card from 2 to 8
-        Random random = new Random();
-        int baseVal = random.nextInt(7) + 2; // 0-6 + 2 = 2-8
-        gamblerCardVal.setText(String.valueOf(baseVal));
-
-        setupTheOddsChoices(baseVal, btnHigher, btnEqual, btnLower, opponent, bet, opponentCardContainer, opponentCardVal, opponentCardIv, choicesContainer, resultTv, finishBtn, betPrompt);
-
-        activity.btnUtils.setButton(finishBtn, () -> {
-            dialog.dismiss();
-            markAbilityUsed(GAMBLER, game.getCurrentPlayer());
-            updateClassAbilityButton(game.getCurrentPlayer());
-        });
-
-        dialog.show();
-    }
-
-    private static void setupTheOddsChoices(int baseVal, Button btnHigher, Button btnEqual, Button btnLower, Player opponent, int bet, View opponentCardContainer, TextView opponentCardVal, ImageView opponentCardIv, View choicesContainer, TextView resultTv, Button finishBtn, TextView betPrompt) {
-        // Linear Odds Logic (Middle card is 5):
-        // Higher on low card (Easy) -> Win less, Lose more
-        // Higher on high card (Hard) -> Win more, Lose less
-        
-        int diff = baseVal - 5;
-        int adj = Math.max(-1, Math.min(1, diff)); // Linear cap at +/- 1
-        
-        int winHigher = Math.max(1, bet + adj);
-        int loseHigher = Math.max(1, bet - adj);
-        
-        int winLower = Math.max(1, bet - adj);
-        int loseLower = Math.max(1, bet + adj);
-        
-        int winEqual = bet + 1;
-        int loseEqual = Math.max(1, bet - 2);
-
-        btnHigher.setText("Higher (" + winHigher + " Win / " + loseHigher + " Lose)");
-        btnLower.setText("Lower (" + winLower + " Win / " + loseLower + " Lose)");
-        btnEqual.setText("Equal (" + winEqual + " Win / " + loseEqual + " Lose)");
-
-        activity.btnUtils.setButton(btnHigher, () -> runTheOddsResult(baseVal, 1, winHigher, loseHigher, opponent, opponentCardContainer, opponentCardVal, opponentCardIv, choicesContainer, resultTv, finishBtn, betPrompt));
-        activity.btnUtils.setButton(btnEqual, () -> runTheOddsResult(baseVal, 0, winEqual, loseEqual, opponent, opponentCardContainer, opponentCardVal, opponentCardIv, choicesContainer, resultTv, finishBtn, betPrompt));
-        activity.btnUtils.setButton(btnLower, () -> runTheOddsResult(baseVal, -1, winLower, loseLower, opponent, opponentCardContainer, opponentCardVal, opponentCardIv, choicesContainer, resultTv, finishBtn, betPrompt));
-    }
-
-    private static void runTheOddsResult(int baseVal, int prediction, int winAmt, int loseAmt, Player opponent, View opponentCardContainer, TextView opponentCardVal, ImageView opponentCardIv, View choicesContainer, TextView resultTv, Button finishBtn, TextView betPrompt) {
-        choicesContainer.setVisibility(GONE);
-        
-        Random r = new Random();
-        int opponentCard = r.nextInt(10) + 1; // 1-10 (No face cards)
-        
-        flipCard(opponentCardContainer, opponentCardVal, opponentCardIv, opponentCard, () -> {
-            boolean won = false;
-            if (prediction == 1 && opponentCard > baseVal) won = true;
-            else if (prediction == -1 && opponentCard < baseVal) won = true;
-            else if (prediction == 0 && opponentCard == baseVal) won = true;
-
-            Player gambler = game.getCurrentPlayer();
-            String msg;
-            if (won) {
-                msg = "Correct! " + opponent.getName() + " takes " + winAmt + " drinks.";
-                opponent.incrementDrinksTakenByGambler(winAmt);
-                gambler.incrementDrinksHandedOutByGambler(winAmt);
-            } else {
-                msg = "Wrong! " + gambler.getName() + " takes " + loseAmt + " drinks.";
-                gambler.incrementDrinksTakenByGambler(loseAmt);
-            }
-            
-            resultTv.setText(msg);
-            resultTv.setVisibility(VISIBLE);
-            finishBtn.setVisibility(VISIBLE);
-            if (betPrompt != null) {
-                betPrompt.setVisibility(GONE);
-            }
-        });
-    }
-
-    private static void flipCard(View container, TextView cardText, ImageView cardImage, int value, Runnable onEnd) {
-        ObjectAnimator oa1 = ObjectAnimator.ofFloat(container, "scaleX", 1f, 0f);
-        ObjectAnimator oa2 = ObjectAnimator.ofFloat(container, "scaleX", 0f, 1f);
-        oa1.setInterpolator(new AccelerateDecelerateInterpolator());
-        oa2.setInterpolator(new AccelerateDecelerateInterpolator());
-        oa1.setDuration(250);
-        oa2.setDuration(250);
-        oa1.addListener(new AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(Animator animation) {
-                super.onAnimationEnd(animation);
-                cardText.setVisibility(GONE);
-                if (value == 12) {
-                    cardImage.setImageResource(R.drawable.queen);
-                    cardImage.setVisibility(VISIBLE);
-                } else if (value == 13) {
-                    cardImage.setImageResource(R.drawable.king);
-                    cardImage.setVisibility(VISIBLE);
-                } else {
-                    cardText.setText(getCardName(value));
-                    cardText.setVisibility(VISIBLE);
-                }
-                container.setBackgroundResource(R.drawable.duel_card_front);
-                oa2.start();
-            }
-        });
-        oa2.addListener(new AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(Animator animation) {
-                super.onAnimationEnd(animation);
-                if (onEnd != null) onEnd.run();
-            }
-        });
-        oa1.start();
-    }
-
-    private static void checkDuelResult(int gVal, int oVal, TextView resultTv, Button finishBtn, Player gambler, Player opponent, int bet) {
-        if (gamblerFlipped && opponentFlipped) {
-            String msg;
-            if (gVal > oVal) {
-                msg = gambler.getName() + " wins! " + opponent.getName() + " takes " + bet + " drinks.";
-                opponent.incrementDrinksTakenByGambler(bet);
-                gambler.incrementDrinksHandedOutByGambler(bet);
-            } else {
-                msg = opponent.getName() + " wins! " + gambler.getName() + " takes " + bet + " drinks.";
-                gambler.incrementDrinksTakenByGambler(bet);
-            }
-            resultTv.setText(msg);
-            resultTv.setVisibility(VISIBLE);
-            finishBtn.setVisibility(VISIBLE);
-        }
-    }
-
-    private static String getCardName(int value) {
-        if (value <= 10) return String.valueOf(value);
-        if (value == 11) return "J";
-        if (value == 12) return "Q";
-        if (value == 13) return "K";
-        return "A";
     }
 
     static class AbilityVH extends RecyclerView.ViewHolder {

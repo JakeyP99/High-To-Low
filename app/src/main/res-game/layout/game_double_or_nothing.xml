@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.mydomain.countingdowngame.utils.PopupFrame xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:padding="14dp"
+    app:popupIcon="@drawable/dice">
+
+    <TextView
+        style="@style/PopupTitle"
+        android:text="Double or Nothing" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="230dp"
+        android:clipChildren="false">
+
+        <com.mydomain.countingdowngame.mainActivity.wildCards.CoinView
+            android:id="@+id/coin"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="Toss the coin"
+            android:soundEffectsEnabled="false" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/toss_message"
+        style="@style/PopupText"
+        android:layout_height="40dp"
+        android:layout_marginTop="10dp" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:layout_marginTop="10dp">
+
+        <TextView
+            android:id="@+id/btn_toss"
+            style="@style/PopupButton"
+            android:layout_gravity="center"
+            android:text="Toss it!" />
+
+        <TextView
+            android:id="@+id/btn_finish"
+            style="@style/PopupButton"
+            android:layout_gravity="center"
+            android:text="Finish"
+            android:visibility="gone" />
+    </FrameLayout>
+</com.mydomain.countingdowngame.utils.PopupFrame>

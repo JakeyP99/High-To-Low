@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.mydomain.countingdowngame.utils.PopupFrame xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:cardCornerRadius="24dp"
-    app:cardElevation="8dp">
+    app:popupIcon="@drawable/playingcards">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp"
+        android:padding="16dp"
         android:gravity="center">
 
         <TextView
@@ -19,15 +18,7 @@
             android:fontFamily="@font/viga"
             android:text="Wild Card Pool"
             android:textColor="@color/bluedark"
-            android:textSize="30sp"
-            android:textStyle="bold" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="2dp"
-            android:layout_marginVertical="12dp"
-            android:alpha="0.1"
-            android:background="@color/bluedark" />
+            android:textSize="28sp" />
 
         <GridLayout
             android:layout_width="wrap_content"
@@ -36,7 +27,7 @@
 
             <Button
                 android:id="@+id/button_quiz_toggle"
-                android:layout_width="130dp"
+                android:layout_width="112dp"
                 android:layout_height="60dp"
                 android:layout_margin="8dp"
                 android:background="@drawable/button_selector"
@@ -48,7 +39,7 @@
 
             <Button
                 android:id="@+id/button_task_toggle"
-                android:layout_width="130dp"
+                android:layout_width="112dp"
                 android:layout_height="60dp"
                 android:layout_margin="8dp"
                 android:background="@drawable/button_selector"
@@ -60,7 +51,7 @@
 
             <Button
                 android:id="@+id/button_truth_toggle"
-                android:layout_width="130dp"
+                android:layout_width="112dp"
                 android:layout_height="60dp"
                 android:layout_margin="8dp"
                 android:textSize="20sp"
@@ -72,7 +63,7 @@
 
             <Button
                 android:id="@+id/button_powerup_toggle"
-                android:layout_width="130dp"
+                android:layout_width="112dp"
                 android:layout_height="60dp"
                 android:layout_margin="8dp"
                 android:textSize="20sp"
@@ -85,4 +76,4 @@
         </GridLayout>
 
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+</com.mydomain.countingdowngame.utils.PopupFrame>
