@@ -89,12 +89,6 @@ public class RollButtonView extends View implements SensorEventListener {
         invalidate();
     }
 
-    public void drinkUp() {
-        targetLevel = 0;
-        slosh = 3;
-        invalidate();
-    }
-
     public void setRolling(boolean rolling) {
         isRolling = rolling;
         invalidate();

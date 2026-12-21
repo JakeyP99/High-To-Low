@@ -69,7 +69,6 @@ dependencies {
     implementation libs.recyclerview
     implementation libs.firebase.crashlytics.buildtools
     implementation libs.material
-    implementation libs.core.animation
     testImplementation libs.junit
     testImplementation libs.robolectric
     testImplementation libs.core
@@ -86,7 +85,6 @@ dependencies {
     implementation libs.gson
     implementation libs.circleimageview
     implementation libs.ambilwarna
-    implementation 'com.daimajia.androidanimations:library:2.4@aar'
     implementation libs.recyclerview.animators
     implementation libs.lottie
     implementation libs.styleabletoast

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="class_tile_icon">58dp</dimen>
+    <dimen name="class_tile_gap">10dp</dimen>
+</resources>

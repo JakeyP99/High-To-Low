@@ -100,6 +100,7 @@ public class MainActivityGame extends SharedMainActivity {
     //-----------------------------------------------------Array---------------------------------------------------//
     private MainActivityCatastrophes catastrophesManager;
     private MainActivityNumberGenerator numberGenerator;
+    private ShatterView shatterView;
 
     public static void updateNumber(int updatedNumber) {
         Game.getInstance().setCurrentNumber(updatedNumber);
@@ -155,6 +156,10 @@ public class MainActivityGame extends SharedMainActivity {
     protected void onDestroy() {
         numberGenerator.cancel();
         super.onDestroy();
+    }
+
+    public void mendGlass(Runnable onEnd) {
+        shatterView.mend(onEnd);
     }
 
     public boolean isGameClosed() {
@@ -224,6 +229,8 @@ public class MainActivityGame extends SharedMainActivity {
 
         textWildCount = findViewById(R.id.textWildCount);
         btnGenerate.setNumberView(numberCounterText);
+        shatterView = findViewById(R.id.shatterView);
+        shatterView.setGlass(btnGenerate, drinkNumberTextView, numberCounterText);
 
         numberGenerator = new MainActivityNumberGenerator(this, numberCounterText);
     }
@@ -407,15 +414,17 @@ public class MainActivityGame extends SharedMainActivity {
             // Force reveal on lose
             generatedNumberTextView.setText(String.valueOf(currentNumber));
 
-            animateTextView(generatedNumberTextView, () -> {
-                if (isHomeScreenTriggered) return;
+            shatterView.shatter(() -> {
                 btnUtils.playSoundEffects();
+                btnUtils.vibrateDevice();
+            }, () -> {
+                if (isHomeScreenTriggered) return;
                 Player loser = game.getLastTurnPlayer();
                 PowerUps.checkLosingPowerUps(loser, () -> {
                     if (isHomeScreenTriggered) return;
                     game.endGame(this);
                     onEnd.run();
-                }, generatedNumberTextView);
+                });
             });
         } else {
             updateNumberText(); // Use logic-aware display

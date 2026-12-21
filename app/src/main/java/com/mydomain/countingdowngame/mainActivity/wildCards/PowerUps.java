@@ -147,7 +147,7 @@ public class PowerUps {
 
     // --- Losing Power-Up Handling ---
 
-    public static void checkLosingPowerUps(Player player, Runnable onEndGame, TextView numberText) {
+    public static void checkLosingPowerUps(Player player, Runnable onEndGame) {
         List<String> playerPowerUps = new ArrayList<>(player.getPowerUps());
 
         // 1. Check for Get Out of Jail Free (Highest Priority, automatic)
@@ -161,20 +161,19 @@ public class PowerUps {
 
         if (jailFree != null) {
             player.usePowerUp(jailFree);
-            activity.displayToastMessage("Saved by Get Out of Jail Free!");
             int prevNum = Game.getInstance().getPreviousNumber();
 
-            // Revert number while view is hidden/alpha 0
+            // Revert the number while the glass is still in pieces
             MainActivityGame.updateNumber(prevNum);
 
-            // Animate it back "alive" as requested
             final MainActivityGame currentActivity = activity;
-            currentActivity.animateTextViewBackAlive(numberText, () -> {
+            View icon = activity.findViewById(playerPowerUps.indexOf(jailFree) == 1 ? R.id.powerup_right : R.id.powerup_left);
+            JailCard.use(currentActivity, icon, () -> currentActivity.mendGlass(() -> {
                 if (currentActivity.isGameClosed()) return;
                 Game.getInstance().nextPlayer(); // Go to next player after saving
                 activity.enableButtons();
                 activity.renderPlayerUI(true);
-            });
+            }));
             return; // Don't end game, player is saved
         }
 

@@ -22,8 +22,6 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.daimajia.androidanimations.library.Techniques;
-import com.daimajia.androidanimations.library.YoYo;
 import com.mydomain.countingdowngame.R;
 import com.mydomain.countingdowngame.game.Game;
 import com.mydomain.countingdowngame.mainActivity.classAbilities.ActiveAbilities;
@@ -38,7 +36,7 @@ import java.util.Set;
 
 /**
  * Handles the generation and animation of numbers in the main game activity.
- * Supports both a "Classic" digit-shuffle and a "Class Hunt" roulette-style animation.
+ * Supports both a "Classic" slot machine reel and a "Class Hunt" roulette-style animation.
  */
 public class MainActivityNumberGenerator {
 
@@ -47,25 +45,27 @@ public class MainActivityNumberGenerator {
     private final MainActivityGame activity;
     private final TextView numberCounterText;
     private final RecyclerView rouletteRecyclerView;
-    private final Handler shuffleHandler;
+    private final Handler handler;
     private final RollButtonView rollButton;
+    private final NumberReelView reel;
     private ValueAnimator rouletteAnimator;
-    private YoYo.YoYoString shuffleAnimation;
 
     public MainActivityNumberGenerator(MainActivityGame activity, TextView numberCounterText) {
         this.activity = activity;
         this.numberCounterText = numberCounterText;
         this.rouletteRecyclerView = activity.findViewById(R.id.rouletteRecyclerView);
         this.rollButton = activity.findViewById(R.id.btnGenerate);
+        this.reel = activity.findViewById(R.id.numberReel);
         rouletteRecyclerView.setClipToOutline(true); // Keeps the numbers inside the ring
-        this.shuffleHandler = new Handler(Looper.getMainLooper());
+        this.handler = new Handler(Looper.getMainLooper());
     }
 
     /**
      * Stops any roll in progress so it cannot advance the turn after the game has been left.
      */
     public void cancel() {
-        shuffleHandler.removeCallbacksAndMessages(null);
+        handler.removeCallbacksAndMessages(null);
+        reel.cancel();
         if (rouletteAnimator != null) {
             rouletteAnimator.removeAllListeners(); // cancel() would otherwise trigger onAnimationEnd
             rouletteAnimator.cancel();
@@ -112,13 +112,15 @@ public class MainActivityNumberGenerator {
         Game.getInstance().getClassNumbers().clear();
 
         // Rolls take longer the closer the game is to ending
-        final int shuffleDuration = (int) (1500 + 1200 * RollButtonView.getTension(originalNumber));
-        int initialShuffleInterval = originalNumber >= 1000 ? 30 : 50;
-        final Random random = new Random();
-
-        shuffleHandler.postDelayed(new ShuffleRunnable(
-                random, originalNumber, targetNumber, shuffleDuration, initialShuffleInterval
-        ), initialShuffleInterval);
+        int duration = (int) (1500 + 1200 * RollButtonView.getTension(originalNumber));
+        numberCounterText.setVisibility(View.INVISIBLE);
+        View drinks = activity.findViewById(R.id.textView_numberCounter);
+        drinks.animate().alpha(0).setDuration(150); // The reel rolls past where it stands
+        reel.spin(originalNumber, targetNumber, duration, () -> {
+            numberCounterText.setVisibility(View.VISIBLE);
+            drinks.animate().alpha(1).setDuration(200);
+            revealFinalNumber(targetNumber);
+        });
     }
 
     //------------------------------------------------------------------------------------------------------------------
@@ -267,7 +269,7 @@ public class MainActivityNumberGenerator {
         long holdMillis = showLanding(previousNumber, targetNumber);
 
         // Delay the logic that shows prompts/effects so the user "lands" on the number first
-        shuffleHandler.postDelayed(() -> {
+        handler.postDelayed(() -> {
             applyPassiveAbilities(currentPlayer, targetNumber, previousNumber);
 
             Game.GameMode mode = Game.getInstance().getGameMode();
@@ -307,7 +309,6 @@ public class MainActivityNumberGenerator {
         if (drop > 0.8f) shakeScreen();
 
         if (targetNumber == 0) {
-            rollButton.drinkUp();
             return 400; // The losing animation follows straight away
         }
 
@@ -375,52 +376,6 @@ public class MainActivityNumberGenerator {
         activity.renderCurrentNumber(targetNumber, activity::gotoGameEnd, numberCounterText);
         if (targetNumber != 0) {
             activity.enableButtons();
-        }
-    }
-
-    //------------------------------------------------------------------------------------------------------------------
-    // SHUFFLE RUNNABLE (CLASSIC)
-    //------------------------------------------------------------------------------------------------------------------
-
-    private class ShuffleRunnable implements Runnable {
-        private final Random random;
-        private final int originalNumber;
-        private final int targetNumber;
-        private final int shuffleDuration;
-        private final int initialInterval;
-        private int currentInterval;
-        private int shuffleTime = 0;
-
-        ShuffleRunnable(Random r, int orig, int target, int duration, int interval) {
-            this.random = r;
-            this.originalNumber = orig;
-            this.targetNumber = target;
-            this.shuffleDuration = duration;
-            this.initialInterval = interval;
-            this.currentInterval = interval;
-        }
-
-        @Override
-        public void run() {
-            shuffleTime += currentInterval;
-
-            if (shuffleTime < shuffleDuration) {
-                int randomDigit = random.nextInt(originalNumber + 1);
-                String display = MainActivityGame.getDisplayNumber(randomDigit);
-
-                numberCounterText.setText(display);
-                SharedMainActivity.setTextViewSizeBasedOnInt(numberCounterText, display);
-                numberCounterText.setTextColor(ContextCompat.getColor(activity, R.color.bluedark));
-
-                float progress = (float) shuffleTime / shuffleDuration;
-                currentInterval = (int) (initialInterval + (progress * progress * 250));
-
-                shuffleAnimation = YoYo.with(Techniques.Pulse).duration(currentInterval).playOn(numberCounterText);
-                shuffleHandler.postDelayed(this, currentInterval);
-            } else {
-                if (shuffleAnimation != null) shuffleAnimation.stop();
-                revealFinalNumber(targetNumber);
-            }
         }
     }
 }

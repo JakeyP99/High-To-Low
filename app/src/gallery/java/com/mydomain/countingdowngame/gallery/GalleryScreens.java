@@ -75,6 +75,10 @@ class GalleryScreens {
         screen("4 seated", PlayerChoice.class, (c, i) -> choosePlayers(c), a -> seat(a, 4));
         screen("7 seated", PlayerChoice.class, (c, i) -> choosePlayers(c), a -> seat(a, 7));
         screen("Choose class", PlayerChoice.class, (c, i) -> choosePlayers(c), a -> call(a, "chooseClass", 2));
+        screen("Class abilities", PlayerChoice.class, (c, i) -> choosePlayers(c), a -> {
+            call(a, "chooseClass", 2);
+            call(field(a, "classPicker"), "showDetails", ((PlayerChoice) a).generateCharacterClasses().get(8));
+        });
         screen("New player", PlayerChoice.class, (c, i) -> choosePlayers(c), a -> call(a, "chooseCharacterCreation"));
         screen("Edit player", PlayerChoice.class, (c, i) -> choosePlayers(c), a -> call(a, "showEditPlayerOptionsDialog", firstPlayer(a)));
         screen("Edit name", PlayerChoice.class, (c, i) -> choosePlayers(c), a -> call(a, "showEditNameDialog", firstPlayer(a)));
@@ -87,6 +91,17 @@ class GalleryScreens {
         game("Getting tense", 12, SURVIVOR, a -> a.updateDrinkNumberCounter(7, true));
         game("One left", 1, SOLDIER, a -> a.updateDrinkNumberCounter(12, true));
         game("Glass overflowing", 500, SURVIVOR, a -> a.updateDrinkNumberCounter(GeneralSettingsLocalStore.fromContext(a).totalDrinkAmount() + 3, true));
+        game("Roll: normal", 100, SURVIVOR, a -> roll(a, 43));
+        game("Roll: tense", 8, SURVIVOR, a -> roll(a, 5));
+        game("Roll: lands on 0", 8, SURVIVOR, a -> {
+            a.updateDrinkNumberCounter(3, true);
+            roll(a, 0);
+        });
+        game("Roll: saved from 0", 8, SURVIVOR, a -> {
+            a.updateDrinkNumberCounter(3, true);
+            PowerUps.gainPowerUp(current(), powerUp(PowerUps.GET_OUT_OF_JAIL));
+            roll(a, 0);
+        });
         game("Two turns", 100, SURVIVOR, a -> {
             Game.getInstance().updateRepeatingTurns(current(), 1);
             a.renderPlayerUI(true);
@@ -139,7 +154,7 @@ class GalleryScreens {
         game("Double or Nothing", 12, SURVIVOR, a -> {
             a.updateDrinkNumberCounter(5, true);
             PowerUps.gainPowerUp(current(), powerUp(PowerUps.DOUBLE_OR_NOTHING));
-            rollZero(a);
+            roll(a, 0);
         });
         game("Split the Pain", 100, SURVIVOR, a -> call(PowerUps.class, "showSplitThePainRoulette", current(), DO_NOTHING));
 
@@ -337,15 +352,15 @@ class GalleryScreens {
         intent.putExtra("startingNumber", startingNumber);
     }
 
-    // A normal roll that always lands on 0, so losing plays out as it does in a real game
-    private static void rollZero(MainActivityGame activity) throws Exception {
+    // A real roll with the result already chosen, so the rest plays out as it does in a game
+    private static void roll(MainActivityGame activity, int result) throws Exception {
         Game game = Game.getInstance();
         int number = game.getCurrentNumber();
         game.nextNumber();
-        game.setCurrentNumber(0);
+        game.setCurrentNumber(result);
         activity.disableButtons();
         ((RollButtonView) activity.findViewById(R.id.btnGenerate)).setRolling(true);
-        call(field(activity, "numberGenerator"), "runClassicMode", number, 0);
+        call(field(activity, "numberGenerator"), "runClassicMode", number, result);
     }
 
     private static void finishedGame(Context context) {

@@ -1,11 +1,13 @@
 package com.mydomain.countingdowngame.playerChoice.createPlayer;
 
 import android.app.AlertDialog;
+import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
-import android.widget.GridLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.mydomain.countingdowngame.R;
@@ -15,31 +17,37 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * A character select screen: the chosen class on a stage with its abilities, and a portrait of every class to pick from.
+ * A page with every class, then a page with the abilities of the one that was tapped.
  */
 public class ClassPicker {
+    private static final int CLASSES_PER_ROW = 3;
+
     private final ButtonUtilsActivity activity;
+    private final Consumer<CharacterClassStore> onChosen;
     private final AlertDialog dialog;
     private final View view;
-    private final GridLayout grid;
-    private CharacterClassStore chosenClass;
+    private final LinearLayout list;
+    private final View details;
 
     public ClassPicker(ButtonUtilsActivity activity, List<CharacterClassStore> classes, Consumer<CharacterClassStore> onChosen) {
         this.activity = activity;
+        this.onChosen = onChosen;
         view = activity.getLayoutInflater().inflate(R.layout.player_choice_class_picker, null);
-        grid = view.findViewById(R.id.classGrid);
-        dialog = new AlertDialog.Builder(activity, R.style.CustomAlertDialogTheme).setView(view).create();
+        list = view.findViewById(R.id.classList);
+        details = view.findViewById(R.id.classDetails);
+        dialog = new AlertDialog.Builder(activity, R.style.GamePopupTheme).setView(view).create();
 
-        for (CharacterClassStore characterClass : classes) {
-            addPortrait(characterClass);
+        LinearLayout row = null;
+        for (int i = 0; i < classes.size(); i++) {
+            if (i % CLASSES_PER_ROW == 0) row = addRow();
+            addClass(row, classes.get(i));
         }
-        choose(classes.get(0));
-        View confirmButton = view.findViewById(R.id.btnConfirmClass);
-        confirmButton.setActivated(true); // A class is always chosen, so never faint
-        activity.btnUtils.setStyledButton(confirmButton, () -> {
-            if (!dialog.isShowing()) return; // Ignore a double tap
-            dialog.dismiss();
-            onChosen.accept(chosenClass);
+
+        activity.btnUtils.setStyledButton(view.findViewById(R.id.btnBackToClasses), this::showList);
+        dialog.setOnKeyListener((d, key, event) -> {
+            if (key != KeyEvent.KEYCODE_BACK || details.getVisibility() != View.VISIBLE) return false;
+            if (event.getAction() == KeyEvent.ACTION_UP) showList();
+            return true;
         });
     }
 
@@ -51,41 +59,58 @@ public class ClassPicker {
         return dialog.isShowing();
     }
 
-    private void addPortrait(CharacterClassStore characterClass) {
-        // A plain ImageView shows the GIFs as still pictures, so only the class on the stage moves
-        ImageView portrait = (ImageView) activity.getLayoutInflater().inflate(R.layout.player_choice_class_tile, grid, false);
-        portrait.setImageResource(characterClass.getImageResource());
-        portrait.setContentDescription(characterClass.getClassName());
-        portrait.setTag(characterClass);
+    //-----------------------------------------------------Every Class---------------------------------------------------//
 
-        GridLayout.LayoutParams params = (GridLayout.LayoutParams) portrait.getLayoutParams();
-        params.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, GridLayout.CENTER, 1f); // Spread out evenly
-        activity.btnUtils.setStyledButton(portrait, () -> {
-            if (characterClass != chosenClass) choose(characterClass);
-        });
-        grid.addView(portrait);
+    private LinearLayout addRow() {
+        LinearLayout row = new LinearLayout(activity);
+        row.setWeightSum(CLASSES_PER_ROW);
+        row.setGravity(Gravity.CENTER_HORIZONTAL); // Centres the last row when it isn't full
+        row.setBaselineAligned(false);
+        list.addView(row);
+        return row;
     }
 
-    private void choose(CharacterClassStore characterClass) {
-        chosenClass = characterClass;
-        for (int i = 0; i < grid.getChildCount(); i++) {
-            View portrait = grid.getChildAt(i);
-            boolean isChosen = portrait.getTag() == characterClass;
-            portrait.setActivated(isChosen);
-            portrait.animate().scaleX(isChosen ? 1.12f : 1).scaleY(isChosen ? 1.12f : 1).setDuration(150);
-        }
+    private void addClass(LinearLayout row, CharacterClassStore characterClass) {
+        View tile = activity.getLayoutInflater().inflate(R.layout.player_choice_class_tile, row, false);
+        tile.<ImageView>findViewById(R.id.classTileIcon).setImageResource(characterClass.getImageResource());
+        setText(tile, R.id.classTileName, characterClass.getClassName());
+        boolean hasAbilities = !CharacterClassDescriptions.NO_CLASS.equals(characterClass.getClassName());
+        activity.btnUtils.setStyledButton(tile, () -> {
+            if (hasAbilities) showDetails(characterClass);
+            else confirm(characterClass);
+        });
+        row.addView(tile);
+    }
 
-        boolean hasClass = !CharacterClassDescriptions.NO_CLASS.equals(characterClass.getClassName());
+    private void showList() {
+        details.setVisibility(View.GONE);
+        list.setVisibility(View.VISIBLE);
+        slideIn(list, -40, 0);
+    }
+
+    private void confirm(CharacterClassStore characterClass) {
+        if (!dialog.isShowing()) return; // Ignore a double tap
+        dialog.dismiss();
+        onChosen.accept(characterClass);
+    }
+
+    //-----------------------------------------------------One Class---------------------------------------------------//
+
+    private void showDetails(CharacterClassStore characterClass) {
+        if (details.getVisibility() == View.VISIBLE) return; // Two classes tapped at once
+        list.setVisibility(View.INVISIBLE); // Still there, so the popup doesn't shrink
+        details.setVisibility(View.VISIBLE);
+
         ImageView image = view.findViewById(R.id.classImage);
         image.setImageResource(characterClass.getImageResource());
         setText(view, R.id.className, characterClass.getClassName());
-        setText(view, R.id.classQuote, characterClass.getQuote());
-        setText(view, R.id.btnConfirmClass, hasClass ? "Play as " + characterClass.getClassName() : "Play without a class");
-
         View active = view.findViewById(R.id.classActive);
         View passive = view.findViewById(R.id.classPassive);
-        showAbility(active, hasClass, R.drawable.class_active_icon, "Active", characterClass.getCharacterActiveDescriptions(), characterClass.getCooldown());
-        showAbility(passive, hasClass, R.drawable.class_passive_icon, "Passive", characterClass.getCharacterPassiveDescriptions(), 0);
+        fillAbility(active, R.drawable.class_active_icon, "Active", characterClass.getCharacterActiveDescriptions(), characterClass.getCooldown());
+        fillAbility(passive, R.drawable.class_passive_icon, "Passive", characterClass.getCharacterPassiveDescriptions(), 0);
+        TextView confirmButton = view.findViewById(R.id.btnConfirmClass);
+        confirmButton.setText("Play as " + characterClass.getClassName());
+        activity.btnUtils.setStyledButton(confirmButton, () -> confirm(characterClass));
 
         // The class jumps onto the stage, the ring spins, then the abilities slide in
         image.setScaleX(0.4f);
@@ -94,25 +119,22 @@ public class ClassPicker {
         View ring = view.findViewById(R.id.classRing);
         ring.setRotation(0);
         ring.animate().rotation(180).setDuration(700).setInterpolator(new DecelerateInterpolator(2));
-        slideIn(active, 60);
-        slideIn(passive, 130);
+        slideIn(active, 40, 60);
+        slideIn(passive, 40, 130);
     }
 
-    private void showAbility(View card, boolean isVisible, int icon, String label, String description, int cooldown) {
-        card.setVisibility(isVisible ? View.VISIBLE : View.INVISIBLE);
-        if (!isVisible) return;
-
-        card.<ImageView>findViewById(R.id.abilityIcon).setImageResource(icon);
-        setText(card, R.id.abilityLabel, label);
-        setText(card, R.id.abilityDescription, description);
-        setText(card, R.id.abilityCooldown, cooldown + " turn cooldown");
-        card.findViewById(R.id.abilityCooldown).setVisibility(cooldown > 0 ? View.VISIBLE : View.GONE);
+    private static void fillAbility(View ability, int icon, String label, String description, int cooldown) {
+        ability.<ImageView>findViewById(R.id.abilityIcon).setImageResource(icon);
+        setText(ability, R.id.abilityLabel, label);
+        setText(ability, R.id.abilityDescription, description);
+        setText(ability, R.id.abilityCooldown, cooldown + " turn cooldown");
+        ability.findViewById(R.id.abilityCooldown).setVisibility(cooldown > 0 ? View.VISIBLE : View.GONE);
     }
 
-    private void slideIn(View card, long delay) {
-        card.setAlpha(0);
-        card.setTranslationX(40 * activity.getResources().getDisplayMetrics().density);
-        card.animate().alpha(1).translationX(0).setStartDelay(delay).setDuration(220).setInterpolator(new DecelerateInterpolator());
+    private void slideIn(View part, int distance, long delay) {
+        part.setAlpha(0);
+        part.setTranslationX(distance * activity.getResources().getDisplayMetrics().density);
+        part.animate().alpha(1).translationX(0).setStartDelay(delay).setDuration(220).setInterpolator(new DecelerateInterpolator());
     }
 
     private static void setText(View parent, int textViewId, String text) {

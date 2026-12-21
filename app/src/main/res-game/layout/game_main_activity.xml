@@ -162,6 +162,17 @@
         app:layout_constraintStart_toStartOf="@id/btnGenerate"
         app:layout_constraintTop_toTopOf="@id/btnGenerate" />
 
+    <!-- Takes the number's place while it rolls -->
+    <com.mydomain.countingdowngame.mainActivity.NumberReelView
+        android:id="@+id/numberReel"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/btnGenerate"
+        app:layout_constraintEnd_toEndOf="@id/btnGenerate"
+        app:layout_constraintStart_toStartOf="@id/btnGenerate"
+        app:layout_constraintTop_toTopOf="@id/btnGenerate" />
+
     <TextView
         android:id="@+id/textView_numberCounter"
         android:layout_width="wrap_content"
@@ -448,5 +459,54 @@
                     android:textSize="19sp" />
             </LinearLayout>
         </LinearLayout>
+    </FrameLayout>
+
+    <!-- Over everything, so the pieces can fly across the whole screen -->
+    <com.mydomain.countingdowngame.mainActivity.ShatterView
+        android:id="@+id/shatterView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
+
+    <!-- Get Out of Jail Free, shown when it saves someone -->
+    <FrameLayout
+        android:id="@+id/jailCard"
+        android:layout_width="176dp"
+        android:layout_height="222dp"
+        android:background="@drawable/menu_card"
+        android:clipChildren="false"
+        android:visibility="invisible"
+        app:layout_constraintBottom_toBottomOf="@id/btnGenerate"
+        app:layout_constraintEnd_toEndOf="@id/btnGenerate"
+        app:layout_constraintStart_toStartOf="@id/btnGenerate"
+        app:layout_constraintTop_toTopOf="@id/btnGenerate">
+
+        <ImageView
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="22dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/jail" />
+
+        <TextView
+            style="@style/PopupText"
+            android:layout_gravity="bottom"
+            android:layout_marginBottom="22dp"
+            android:text="Get Out of\nJail Free"
+            android:textSize="23sp" />
+
+        <TextView
+            android:id="@+id/jailStamp"
+            style="@style/PopupText"
+            android:layout_width="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginBottom="26dp"
+            android:background="@drawable/jail_stamp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="4dp"
+            android:rotation="-14"
+            android:text="SAVED!"
+            android:textSize="32sp" />
     </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

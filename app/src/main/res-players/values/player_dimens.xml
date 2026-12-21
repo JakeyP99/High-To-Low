@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Smaller on short phones, so every class fits without scrolling -->
+    <dimen name="class_tile_icon">44dp</dimen>
+    <dimen name="class_tile_gap">5dp</dimen>
+</resources>
