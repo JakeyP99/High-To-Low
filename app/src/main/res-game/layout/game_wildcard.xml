@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Any wildcard. The front is filled in by game_wildcard_quiz, _task or _truth -->
+<com.mydomain.countingdowngame.utils.PopupFrame xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:popupFlip="true"
+    app:popupIcon="@drawable/question">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:minHeight="250dp">
+
+        <ScrollView
+            android:id="@+id/wildcardFront"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:clipChildren="false"
+            android:paddingHorizontal="18dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="18dp"
+            android:clipToPadding="false" />
+
+        <LinearLayout
+            android:id="@+id/wildcardResult"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="18dp"
+            android:visibility="invisible">
+
+            <TextView
+                android:id="@+id/resultTitle"
+                style="@style/PopupText"
+                android:textSize="22sp" />
+
+            <LinearLayout
+                android:id="@+id/resultLadder"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:visibility="gone" />
+
+            <com.mydomain.countingdowngame.mainActivity.wildCards.DrinkGlassesView
+                android:id="@+id/resultGlasses"
+                android:layout_width="match_parent"
+                android:layout_height="96dp"
+                android:layout_marginTop="6dp"
+                android:importantForAccessibility="no"
+                android:visibility="gone" />
+
+            <ImageView
+                android:id="@+id/resultPicture"
+                android:layout_width="80dp"
+                android:layout_height="80dp"
+                android:layout_marginTop="10dp"
+                android:importantForAccessibility="no"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/resultBig"
+                style="@style/PopupText"
+                android:textSize="42sp" />
+
+            <TextView
+                android:id="@+id/resultNote"
+                style="@style/PopupText"
+                android:textSize="20sp"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btnBackWildCard"
+                style="@style/WildCardButton"
+                android:layout_marginTop="14dp"
+                android:text="@string/continueTxt" />
+
+            <Button
+                android:id="@+id/btnBank"
+                style="@style/WildCardButton"
+                android:layout_marginTop="10dp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/wildcardStamp"
+            style="@style/PopupText"
+            android:layout_width="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/wildcard_stamp"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="4dp"
+            android:rotation="-12"
+            android:textSize="40sp"
+            android:visibility="invisible" />
+    </FrameLayout>
+</com.mydomain.countingdowngame.utils.PopupFrame>

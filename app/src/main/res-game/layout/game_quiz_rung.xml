@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/PopupText"
+    android:layout_width="34dp"
+    android:layout_height="34dp"
+    android:layout_marginHorizontal="6dp"
+    android:background="@drawable/quiz_rung"
+    android:includeFontPadding="false"
+    android:textColor="@color/quiz_rung_text"
+    android:textSize="17sp" />

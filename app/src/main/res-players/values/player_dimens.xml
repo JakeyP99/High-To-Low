@@ -3,4 +3,9 @@
     <!-- Smaller on short phones, so every class fits without scrolling -->
     <dimen name="class_tile_icon">44dp</dimen>
     <dimen name="class_tile_gap">5dp</dimen>
+    <dimen name="drawing_tray">116dp</dimen>
+    <dimen name="drawing_size_tile">34dp</dimen>
+    <dimen name="drawing_colors">80dp</dimen>
+    <dimen name="drawing_done_margin">8dp</dimen>
+    <dimen name="drawing_dice_padding">8dp</dimen>
 </resources>

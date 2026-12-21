@@ -1,9 +1,13 @@
 package com.mydomain.countingdowngame.mainActivity.wildCards;
 
-import android.os.Handler;
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
 import android.util.TypedValue;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
-import android.widget.Button;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
 
 import com.mydomain.countingdowngame.R;
 import com.mydomain.countingdowngame.audio.AudioManager;
@@ -14,235 +18,207 @@ import com.mydomain.countingdowngame.player.Player;
 import com.mydomain.countingdowngame.utils.PopupFrame;
 import com.mydomain.countingdowngame.wildCards.WildCardProperties;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
-import java.util.Random;
 
+/** A game show question: lock in an answer, wait for it, then see the result. */
+class WildCardQuiz extends WildCardPopup {
+    private static final int[] TILES = {R.id.btnQuizAnswerTL, R.id.btnQuizAnswerTR, R.id.btnQuizAnswerBL, R.id.btnQuizAnswerBR};
+    private static final int BEATS = 3;
+    private static final int BEAT_TIME = 380;
+    private static final int READING_TIME = 1300;
 
-/**
- * Handles the logic and UI for the Quiz WildCard.
- */
-public class WildCardQuiz {
-
-    private final MainActivityGame activity;
-    private final WildCardDialogManager.DialogUI ui;
-    private final WildCardProperties selectedCard;
     private final Player player;
     private final boolean isQuizMagician;
-    private final QuizCallback callback;
+    private final boolean isMultipleChoice;
+    private final List<String> answers = new ArrayList<>();
+    private boolean isAnswered;
+    private boolean hasStopped;
 
-    public interface QuizCallback {
-        void onQuizResult(boolean correct);
-        void onDismissRequested();
-    }
-
-    public WildCardQuiz(MainActivityGame activity, WildCardDialogManager.DialogUI ui, WildCardProperties selectedCard, Player player, boolean isQuizMagician, QuizCallback callback) {
-        this.activity = activity;
-        this.ui = ui;
-        this.selectedCard = selectedCard;
+    WildCardQuiz(MainActivityGame activity, WildCardProperties card, Player player, boolean isQuizMagician, boolean isMultipleChoice, Runnable onContinue) {
+        super(activity, card, R.layout.game_wildcard_quiz, R.drawable.question, onContinue);
         this.player = player;
         this.isQuizMagician = isQuizMagician;
-        this.callback = callback;
-    }
+        this.isMultipleChoice = isMultipleChoice;
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, SharedMainActivity.TextSizeCalculatorQuizQuestion
+                .calculateTextSizeBasedOnCharacterCount(card.getWildCard()));
+        if (activity.isQuizActiveAbilitySession()) fillLadder(find(R.id.quizLadder), activity.getQuizActiveCorrectCount());
 
-    // ==========================================
-    // 1. INITIAL SETUP
-    // ==========================================
-
-    public void setupMultipleChoice() {
-        if (ui.btnAnswer != null) ui.btnAnswer.setVisibility(View.GONE);
-
-        String[] answers = buildAnswers();
-        List<String> answerList = Arrays.asList(answers);
-        Collections.shuffle(answerList);
-
-        resetAnswerButtons();
-
-        int visibleCount = isQuizMagician ? 2 : 4;
-        for (int i = 0; i < visibleCount; i++) {
-            final int index = i;
-            Button btn = ui.answerButtons[index];
-            if (btn == null) continue;
-
-            String answer = answerList.get(index);
-            btn.setVisibility(View.VISIBLE);
-            btn.setText(answer);
-
-            int size = SharedMainActivity.TextSizeCalculatorQuizAnswers.calculateTextSizeBasedOnCharacterCount(answer);
-            btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
-
-            activity.btnUtils.setButton(btn, () -> processMCQSelection(answerList, answer, index));
+        if (isMultipleChoice) {
+            setUpChoices();
+        } else {
+            show(find(R.id.btnAnswer), true);
+            activity.btnUtils.setStyledButton(find(R.id.btnAnswer), this::showAnswer);
         }
     }
 
-    public void setupTrueFalse() {
-        hideAllChoices();
-        if (ui.btnAnswer != null) {
-            ui.btnAnswer.setVisibility(View.VISIBLE);
-            activity.btnUtils.setButton(ui.btnAnswer, this::revealTrueFalseOptions);
+    //-----------------------------------------------------Asking---------------------------------------------------//
+
+    private void setUpChoices() {
+        List<String> wrong = new ArrayList<>();
+        for (String answer : new String[]{card.getWrongAnswer1(), card.getWrongAnswer2(), card.getWrongAnswer3()}) {
+            if (answer != null && !answer.trim().isEmpty()) wrong.add(answer);
+        }
+        Collections.shuffle(wrong);
+        answers.addAll(isQuizMagician && wrong.size() > 1 ? wrong.subList(0, 1) : wrong);
+        answers.add(card.getAnswer());
+        Collections.shuffle(answers);
+
+        show(find(R.id.quizTopRow), true);
+        show(find(R.id.quizBottomRow), answers.size() > 2);
+        for (int i = 0; i < TILES.length; i++) {
+            TextView tile = find(TILES[i]);
+            boolean isUsed = i < answers.size();
+            ((View) tile.getParent()).setVisibility(isUsed ? View.VISIBLE : View.INVISIBLE);
+            if (!isUsed) continue;
+            int index = i;
+            tile.setText(answers.get(i));
+            ((View) tile.getParent()).setAlpha(0); // Until the card has landed
+            activity.btnUtils.setStyledButton(tile, () -> lockIn(index));
         }
     }
 
-    // ==========================================
-    // 2. INTERACTION LOGIC
-    // ==========================================
+    @Override
+    void show() {
+        super.show();
+        for (int i = 0; i < answers.size(); i++) popIn((View) find(TILES[i]).getParent(), 450 + i * 130);
+    }
 
-    private void processMCQSelection(List<String> answers, String selected, int index) {
-        disableButtons(ui.answerButtons);
+    // Everyone decides for themselves whether it was right
+    private void showAnswer() {
+        text.setText(card.getAnswer());
+        popIn(text, 0);
+        show(find(R.id.btnAnswer), false);
+        show(find(R.id.quizJudge), true);
+        activity.btnUtils.setStyledButton(find(R.id.btnWasRight), () -> settle(true));
+        activity.btnUtils.setStyledButton(find(R.id.btnWasWrong), () -> settle(false));
+    }
 
-        boolean correct = Objects.equals(selected, selectedCard.getAnswer());
-        callback.onQuizResult(correct);
+    //-----------------------------------------------------Answering---------------------------------------------------//
 
-        if (correct) {
-            applySuccessFeedback(index);
+    // The chosen tile beats harder and harder before the answer is shown
+    private void lockIn(int chosen) {
+        if (isAnswered) return;
+        isAnswered = true;
+        for (int i = 0; i < answers.size(); i++) {
+            TextView tile = find(TILES[i]);
+            tile.setClickable(false);
+            if (i != chosen) ((View) tile.getParent()).animate().alpha(0.4f).setStartDelay(0).setDuration(200);
+        }
+        View tile = (View) find(TILES[chosen]).getParent();
+        tile.animate().cancel();
+        tile.setAlpha(1);
+        for (int beat = 0; beat < BEATS; beat++) {
+            float size = 1.05f + beat * 0.04f;
+            later(beat * BEAT_TIME, () -> {
+                tile.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                ObjectAnimator.ofPropertyValuesHolder(tile, PropertyValuesHolder.ofFloat(View.SCALE_X, 1, size, 1),
+                        PropertyValuesHolder.ofFloat(View.SCALE_Y, 1, size, 1)).setDuration(BEAT_TIME - 60).start();
+            });
+        }
+        later(BEATS * BEAT_TIME, () -> reveal(chosen));
+    }
+
+    private void reveal(int chosen) {
+        boolean isCorrect = answers.get(chosen).equals(card.getAnswer());
+        View right = find(TILES[answers.indexOf(card.getAnswer())]);
+        right.setBackgroundResource(R.drawable.buttonhighlightgreen);
+        ((View) right.getParent()).animate().alpha(1).setDuration(150);
+        activity.btnUtils.vibrateDevice();
+        if (isCorrect) {
+            celebrate(right);
+        } else {
+            find(TILES[chosen]).setBackgroundResource(R.drawable.buttonhighlightred);
+            popup.shake();
+        }
+        record(isCorrect);
+        later(READING_TIME, () -> finishQuestion(isCorrect));
+    }
+
+    private void settle(boolean isCorrect) {
+        if (isAnswered) return;
+        isAnswered = true;
+        record(isCorrect);
+        if (isCorrect) celebrate(find(R.id.btnWasRight));
+        finishQuestion(isCorrect);
+    }
+
+    private void celebrate(View from) {
+        PopupFrame.throwConfetti(from);
+        AudioManager.getInstance().playConfettiSound(activity);
+    }
+
+    private void record(boolean isCorrect) {
+        if (isCorrect) {
             Game.getInstance().incrementPlayerQuizCorrectAnswers(player);
         } else {
-            applyFailureFeedback(answers, index);
             Game.getInstance().incrementPlayerQuizIncorrectAnswers(player);
         }
-
-        new Handler().postDelayed(() -> {
-            finalizeQuiz(correct);
-        }, 1500);
     }
 
-    private void revealTrueFalseOptions() {
-        if (ui.btnAnswer != null) ui.btnAnswer.setVisibility(View.GONE);
-        ui.text.setText(selectedCard.getAnswer());
+    //-----------------------------------------------------Result---------------------------------------------------//
 
-        if (ui.answerButtons[0] != null) {
-            ui.answerButtons[0].setVisibility(View.VISIBLE);
-            ui.answerButtons[0].setText(R.string.were_you_right);
-            activity.btnUtils.setButton(ui.answerButtons[0], () -> processTFSelection(true));
-        }
-        if (ui.answerButtons[1] != null) {
-            ui.answerButtons[1].setVisibility(View.VISIBLE);
-            ui.answerButtons[1].setText(R.string.were_you_wrong);
-            activity.btnUtils.setButton(ui.answerButtons[1], () -> processTFSelection(false));
-        }
-    }
-
-    private void processTFSelection(boolean correct) {
-        callback.onQuizResult(correct);
-
-        if (correct) {
-            Game.getInstance().incrementPlayerQuizCorrectAnswers(player);
-        } else {
-            Game.getInstance().incrementPlayerQuizIncorrectAnswers(player);
-        }
-
-        finalizeQuiz(correct);
-    }
-
-    // ==========================================
-    // 3. FINALIZATION
-    // ==========================================
-
-    private void finalizeQuiz(boolean correct) {
+    private void finishQuestion(boolean isCorrect) {
         if (activity.isQuizActiveAbilitySession()) {
-            boolean streakComplete = activity.getQuizActiveCorrectCount() + 1 >= MainActivityGame.MAX_QUIZ_STREAK;
-            if (correct && !streakComplete) {
-                showMagicianStreakChoice();
+            int streak = activity.getQuizActiveCorrectCount() + 1;
+            if (isCorrect && streak < MainActivityGame.MAX_QUIZ_STREAK) {
+                offerNextStep(streak);
             } else {
-                activity.setWasQuizCorrect(correct);
-                callback.onDismissRequested();
-                activity.stopQuizMagicianStreak();
+                stopStreak(isCorrect);
             }
             return;
         }
 
-        displayFinalMessage(correct);
-        hideAllChoices();
-        if (ui.btnContinue != null) ui.btnContinue.setVisibility(View.VISIBLE);
-    }
-
-    /**
-     * Swaps the quiz content for the magician streak choice within the same dialog.
-     */
-    private void showMagicianStreakChoice() {
-        hideAllChoices();
-        if (ui.text != null) ui.text.setVisibility(View.GONE);
-        if (ui.magicianStreakGroup != null) ui.magicianStreakGroup.setVisibility(View.VISIBLE);
-
-        int currentStreak = activity.getQuizActiveCorrectCount() + 1;
-        ui.title.setText("Streak: " + currentStreak);
-
-        activity.btnUtils.setButton(ui.btnMagicianContinue, () -> {
-            activity.setWasQuizCorrect(true);
-            activity.wildCardContinue();
-        });
-
-        activity.btnUtils.setButton(ui.btnMagicianStop, () -> {
-            callback.onDismissRequested();
-            activity.setWasQuizCorrect(true);
-            activity.stopQuizMagicianStreak();
-        });
-    }
-
-    // ==========================================
-    // 4. HELPERS
-    // ==========================================
-
-    private void applySuccessFeedback(int index) {
-        if (ui.answerButtons[index] != null) ui.answerButtons[index].setBackgroundResource(R.drawable.buttonhighlightgreen);
-        if (ui.answerButtons[index] != null) PopupFrame.throwConfetti(ui.answerButtons[index]);
-        AudioManager.getInstance().playConfettiSound(activity);
-    }
-
-    private void applyFailureFeedback(List<String> answers, int selectedIndex) {
-        if (ui.answerButtons[selectedIndex] != null) ui.answerButtons[selectedIndex].setBackgroundResource(R.drawable.buttonhighlightred);
-        for (int j = 0; j < answers.size(); j++) {
-            if (Objects.equals(answers.get(j), selectedCard.getAnswer())) {
-                if (ui.answerButtons[j] != null) ui.answerButtons[j].setBackgroundResource(R.drawable.buttonhighlightgreen);
-                break;
-            }
-        }
-    }
-
-    private void displayFinalMessage(boolean correct) {
-        String msg;
-        if (correct) {
-            if (Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
-                msg = player.getName() + " that's right! Your turn is skipped.";
-            } else {
-                msg = player.getName() + " that's right! " + (isQuizMagician ? "\n\n  Quiz Magician's Passive: Give out 2 drinks to everyone." : "\n\n Give out a drink.");
-            }
+        String answer = isMultipleChoice ? "It was " + card.getAnswer() : "Better luck next time";
+        if (Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
+            showResult(isCorrect ? "That's right!" : answer, isCorrect ? "Skip!" : "Roll!", isCorrect);
+            ImageView picture = find(R.id.resultPicture);
+            picture.setImageResource(isCorrect ? R.drawable.result_skip : R.drawable.dice);
+            show(picture, true);
+            popIn(picture, 100);
+        } else if (isCorrect) {
+            showDrinks(isQuizMagician ? "To everyone!" : "That's right!", isQuizMagician ? 2 : 1, true, true);
         } else {
-            if (Game.getInstance().getGameMode() == Game.GameMode.QUIZ_RUN) {
-                msg = player.getName() + " incorrect! You must now roll the number.";
-            } else {
-                msg = player.getName() + " big ooooff! Take a drink.";
-            }
-        }
-        ui.text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 25);
-        ui.text.setText(msg);
-    }
-
-    private String[] buildAnswers() {
-        if (isQuizMagician) {
-            Random random = new Random();
-            String wrong = random.nextBoolean() ? selectedCard.getWrongAnswer1() : (random.nextBoolean() ? selectedCard.getWrongAnswer2() : selectedCard.getWrongAnswer3());
-            return new String[]{selectedCard.getAnswer(), wrong};
-        }
-        return new String[]{selectedCard.getAnswer(), selectedCard.getWrongAnswer1(), selectedCard.getWrongAnswer2(), selectedCard.getWrongAnswer3()};
-    }
-
-    private void resetAnswerButtons() {
-        for (Button b : ui.answerButtons) {
-            if (b == null) continue;
-            b.setVisibility(View.GONE);
-            b.setEnabled(true);
+            showDrinks(answer, 1, false, false);
         }
     }
 
-    private void disableButtons(Button[] buttons) {
-        for (Button b : buttons) if (b != null) b.setEnabled(false);
+    // Quiz Magician's ability: bank the drinks, or risk them on another question
+    private void offerNextStep(int streak) {
+        int next = streak + 1;
+        showResult("That's right!", "Streak of " + streak, true);
+        TextView note = find(R.id.resultNote);
+        note.setText("One wrong answer loses the lot");
+        show(note, true);
+        fillLadder(find(R.id.resultLadder), streak);
+
+        TextView goOn = find(R.id.btnBackWildCard);
+        TextView bank = find(R.id.btnBank);
+        goOn.setText("Go for " + next);
+        bank.setText("Give " + streak + " now");
+        show(bank, true);
+        activity.btnUtils.setStyledButton(goOn, () -> finish(true));
+        activity.btnUtils.setStyledButton(bank, () -> stopStreak(true));
     }
 
-    private void hideAllChoices() {
-        if (ui.btnAnswer != null) ui.btnAnswer.setVisibility(View.GONE);
-        for (Button b : ui.answerButtons) if (b != null) b.setVisibility(View.GONE);
+    private void stopStreak(boolean isCorrect) {
+        if (hasStopped) return; // Ignore a double tap
+        hasStopped = true;
+        close();
+        activity.setWasQuizCorrect(isCorrect);
+        activity.stopQuizMagicianStreak();
+    }
+
+    private void fillLadder(ViewGroup ladder, int done) {
+        show(ladder, true);
+        ladder.removeAllViews();
+        for (int step = 1; step <= MainActivityGame.MAX_QUIZ_STREAK; step++) {
+            TextView rung = (TextView) activity.getLayoutInflater().inflate(R.layout.game_quiz_rung, ladder, false);
+            rung.setText(String.valueOf(step));
+            rung.setSelected(step <= done);
+            if (step > done + 1) rung.setAlpha(0.35f);
+            ladder.addView(rung);
+        }
     }
 }

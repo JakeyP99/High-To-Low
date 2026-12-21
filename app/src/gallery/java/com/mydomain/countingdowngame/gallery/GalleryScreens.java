@@ -32,6 +32,7 @@ import com.mydomain.countingdowngame.playerChoice.createPlayer.PlayerModelLocalS
 import com.mydomain.countingdowngame.playerChoice.drawing.DrawingPlayerModels;
 import com.mydomain.countingdowngame.settings.GeneralSettingsLocalStore;
 import com.mydomain.countingdowngame.settings.SettingsMenu;
+import com.mydomain.countingdowngame.settings.WildCardSettingsLocalStore;
 import com.mydomain.countingdowngame.statistics.PlayerStatistic;
 import com.mydomain.countingdowngame.statistics.Statistics;
 import com.mydomain.countingdowngame.wildCards.WildCardProperties;
@@ -52,6 +53,8 @@ class GalleryScreens {
     };
 
     private final List<GalleryScreen> screens = new ArrayList<>();
+    private String category;
+    private int categoryIcon;
     private String group;
     private int icon;
 
@@ -60,6 +63,7 @@ class GalleryScreens {
     }
 
     private GalleryScreens() {
+        category("Menus", R.drawable.shots);
         group("Home", R.drawable.shots);
         screen("Home", HomeScreen.class, (c, i) -> pretendPlayers(c, 4));
         screen("Choose mode", HomeScreen.class, (c, i) -> pretendPlayers(c, 4), a -> call(a, "showGameModeDialog"));
@@ -70,7 +74,24 @@ class GalleryScreens {
         screen("How to play", InstructionsToPlay.class, (c, i) -> {
         });
 
-        group("Players", R.drawable.selection);
+        group("Settings", R.drawable.pencil);
+        settings("All settings", null);
+        settings("Game limits", "showLimitsDialog");
+        settings("Quiz format", "showQuizDialog");
+        settings("Wild card pool", "showContentDialog");
+        settings("Game events", "showEventsDialog");
+        settings("API connection", "showApiDialog");
+        settings("Reset everything", "showResetDialog");
+
+        group("Statistics", R.drawable.books);
+        statistics("All players", a -> {
+        });
+        statistics("Player options", a -> call(a, "showOptionsDialog", statistic()));
+        statistics("Edit statistics", a -> call(a, "showEditDialog", statistic()));
+        statistics("Delete statistics", a -> call(a, "showDeleteConfirmationDialog", NAMES[0]));
+
+        category("Players", R.drawable.selection);
+        group("Table", R.drawable.selection);
         screen("Empty table", PlayerChoice.class, (c, i) -> choosePlayers(c));
         screen("4 seated", PlayerChoice.class, (c, i) -> choosePlayers(c), a -> seat(a, 4));
         screen("7 seated", PlayerChoice.class, (c, i) -> choosePlayers(c), a -> seat(a, 7));
@@ -79,29 +100,39 @@ class GalleryScreens {
             call(a, "chooseClass", 2);
             call(field(a, "classPicker"), "showDetails", ((PlayerChoice) a).generateCharacterClasses().get(8));
         });
+
+        group("Create and edit", R.drawable.pencil);
         screen("New player", PlayerChoice.class, (c, i) -> choosePlayers(c), a -> call(a, "chooseCharacterCreation"));
         screen("Edit player", PlayerChoice.class, (c, i) -> choosePlayers(c), a -> call(a, "showEditPlayerOptionsDialog", firstPlayer(a)));
         screen("Edit name", PlayerChoice.class, (c, i) -> choosePlayers(c), a -> call(a, "showEditNameDialog", firstPlayer(a)));
-        screen("Draw a photo", DrawingPlayerModels.class, (c, i) -> {
+        screen("Draw a portrait", DrawingPlayerModels.class, (c, i) -> {
+        });
+        screen("Random portrait", DrawingPlayerModels.class, (c, i) -> {
+        }, a -> {
+            a.findViewById(R.id.stickerTool).performClick();
+            a.findViewById(R.id.rollFace).performClick();
         });
 
-        group("Main game", R.drawable.dice);
+        category("Main game", R.drawable.dice);
+        group("Rolls", R.drawable.dice);
+        game("Normal", 100, SURVIVOR, a -> roll(a, 43));
+        game("Tense", 8, SURVIVOR, a -> roll(a, 5));
+        game("Lands on 0", 8, SURVIVOR, a -> {
+            a.updateDrinkNumberCounter(3, true);
+            roll(a, 0);
+        });
+        game("Saved from 0", 8, SURVIVOR, a -> {
+            a.updateDrinkNumberCounter(3, true);
+            PowerUps.gainPowerUp(current(), powerUp(PowerUps.GET_OUT_OF_JAIL));
+            roll(a, 0);
+        });
+
+        group("Turns", R.drawable.tequila);
         game("New game", 100, SURVIVOR, a -> {
         });
         game("Getting tense", 12, SURVIVOR, a -> a.updateDrinkNumberCounter(7, true));
         game("One left", 1, SOLDIER, a -> a.updateDrinkNumberCounter(12, true));
         game("Glass overflowing", 500, SURVIVOR, a -> a.updateDrinkNumberCounter(GeneralSettingsLocalStore.fromContext(a).totalDrinkAmount() + 3, true));
-        game("Roll: normal", 100, SURVIVOR, a -> roll(a, 43));
-        game("Roll: tense", 8, SURVIVOR, a -> roll(a, 5));
-        game("Roll: lands on 0", 8, SURVIVOR, a -> {
-            a.updateDrinkNumberCounter(3, true);
-            roll(a, 0);
-        });
-        game("Roll: saved from 0", 8, SURVIVOR, a -> {
-            a.updateDrinkNumberCounter(3, true);
-            PowerUps.gainPowerUp(current(), powerUp(PowerUps.GET_OUT_OF_JAIL));
-            roll(a, 0);
-        });
         game("Two turns", 100, SURVIVOR, a -> {
             Game.getInstance().updateRepeatingTurns(current(), 1);
             a.renderPlayerUI(true);
@@ -122,8 +153,15 @@ class GalleryScreens {
             current().addClassChoice(SCIENTIST);
             a.renderPlayerUI(true);
         });
+
+        group("Menu and help", R.drawable.books);
         game("Menu open", 100, SURVIVOR, a -> a.findViewById(R.id.btnMenu).performClick());
-        game("Class details", 100, SURVIVOR, a -> a.mainActivityDialog.characterClassInformationDialog(current()));
+        game("Class details", 100, QUIZ_MAGICIAN, a -> a.mainActivityDialog.characterClassInformationDialog(current()));
+        game("Class details, several", 100, SURVIVOR, a -> {
+            current().addClassChoice(QUIZ_MAGICIAN);
+            current().addClassChoice(GAMBLER);
+            a.mainActivityDialog.characterClassInformationDialog(current());
+        });
         game("How to play popup", 100, SURVIVOR, a -> a.mainActivityDialog.showInstructionDialog());
 
         group("Game modes", R.drawable.question);
@@ -141,12 +179,13 @@ class GalleryScreens {
                 "Every player must now complete two extra turns, and the drinking number is altered!",
                 R.layout.game_catastrophe_dialog_box, R.id.dialogbox_textview));
 
+        category("Wildcards and power-ups", R.drawable.playingcards);
         group("Wildcards", R.drawable.playingcards);
         quiz("Quiz: pick an answer", true);
         quiz("Quiz: say the answer", false);
         game("Quiz streak", 100, QUIZ_MAGICIAN, MainActivityGame::startQuizMagicianActiveSession);
-        game("Task", 100, SURVIVOR, a -> a.handleSelectedCard(card("Do your best impression of another player.", null), "Task"));
-        game("Truth", 100, SURVIVOR, a -> a.handleSelectedCard(card("What is the most embarrassing song you love?", null), "Truth"));
+        game("Task", 100, SURVIVOR, a -> a.handleSelectedCard(card("Try to balance a drink on your head for 5 seconds. Take 2 drinks if you fail.", null), "Task"));
+        game("Truth", 100, SURVIVOR, a -> a.handleSelectedCard(card("Give out a drink if you have ever lied to get out of a date.", null), "Truth"));
 
         group("Power-ups", PowerUps.getPowerUpIcon(PowerUps.HIGH_STAKES));
         game("Win a power-up", 100, SURVIVOR, a -> PowerUps.getPowerUp(DO_NOTHING));
@@ -158,6 +197,7 @@ class GalleryScreens {
         });
         game("Split the Pain", 100, SURVIVOR, a -> call(PowerUps.class, "showSplitThePainRoulette", current(), DO_NOTHING));
 
+        category("Classes", R.drawable.swissarmyknife);
         group("Gambler", getClassIcon(GAMBLER));
         game("Place a bet", 100, GAMBLER, a -> PassiveAbilities.showGamblerBetDialog(DO_NOTHING));
         game("Pick a rival", 100, GAMBLER, a -> ActiveAbilities.handleGamblerClass());
@@ -172,6 +212,7 @@ class GalleryScreens {
         game("Rune", 100, WITCH, a -> call(ActiveAbilities.class, "handleWitchRuneGame", current()));
 
         group("Other classes", R.drawable.swissarmyknife);
+        game("Survivor halves the number", 100, SURVIVOR, a -> ActiveAbilities.handleSurvivorClass(current()));
         game("Troll's riddle", 100, TROLL, a -> ActiveAbilities.handleTrollClass(current()));
         game("Scientist", 100, SCIENTIST, a -> ActiveAbilities.handleScientistClass());
         game("Pick an ability", 100, SURVIVOR, a -> {
@@ -179,6 +220,7 @@ class GalleryScreens {
             call(ActiveAbilities.class, "showActiveAbilitySelector", current(), current().getClassChoices());
         });
 
+        category("Roulette", R.drawable.gunicon);
         group("Roulette", R.drawable.gunicon);
         screen("Choose chambers", NumberChoice.class, (c, i) -> {
             pretendPlayers(c, 4);
@@ -191,6 +233,7 @@ class GalleryScreens {
                 .showMainDialog("Safe! \n\nPriya dodged a bullet... Literally!\n\nYou have 5 bullets left!"));
         roulette("Eliminated", a -> call(a, "handleDeath", Game.getInstance().getPlayers().get(1)));
 
+        category("Game over", R.drawable.drink);
         group("Game over", R.drawable.drink);
         gameOver("Game over", null);
         gameOver("Drinks split in two", NAMES[1]);
@@ -202,27 +245,11 @@ class GalleryScreens {
             }
             i.putExtra("VICTOR_NAME", NAMES[0]);
         });
-
-        group("Statistics", R.drawable.books);
-        statistics("All players", a -> {
-        });
-        statistics("Player options", a -> call(a, "showOptionsDialog", statistic()));
-        statistics("Edit statistics", a -> call(a, "showEditDialog", statistic()));
-        statistics("Delete statistics", a -> call(a, "showDeleteConfirmationDialog", NAMES[0]));
-
-        group("Settings", R.drawable.pencil);
-        settings("All settings", null);
-        settings("Game limits", "showLimitsDialog");
-        settings("Quiz format", "showQuizDialog");
-        settings("Wild card pool", "showContentDialog");
-        settings("Game events", "showEventsDialog");
-        settings("API connection", "showApiDialog");
-        settings("Reset everything", "showResetDialog");
     }
 
     /** A game set up with the choices made at the top of the gallery. */
     static GalleryScreen customGame(Game.GameMode mode, String currentPlayersClass, int number, int drinks, int players) {
-        return new GalleryScreen("Set up a game", 0, "your game", MainActivityGame.class,
+        return new GalleryScreen("Set up a game", 0, "Set up a game", 0, "your game", MainActivityGame.class,
                 (c, i) -> startGame(c, i, mode, number, currentPlayersClass, players),
                 a -> ((MainActivityGame) a).updateDrinkNumberCounter(drinks - 1, true));
     }
@@ -231,6 +258,12 @@ class GalleryScreens {
 
     private interface GameState {
         void run(MainActivityGame game) throws Exception;
+    }
+
+    /** A card on the gallery's first page. Its groups fold open inside it, unless there is only one. */
+    private void category(String category, int icon) {
+        this.category = category;
+        categoryIcon = icon;
     }
 
     private void group(String group, int icon) {
@@ -244,7 +277,7 @@ class GalleryScreens {
     }
 
     private void screen(String name, Class<? extends Activity> activity, GalleryScreen.SetUp setUp, GalleryScreen.Show show) {
-        screens.add(new GalleryScreen(group, icon, name, activity, setUp, show));
+        screens.add(new GalleryScreen(category, categoryIcon, group, icon, name, activity, setUp, show));
     }
 
     private void game(String name, int startingNumber, String currentPlayersClass, GameState state) {
@@ -298,7 +331,7 @@ class GalleryScreens {
     }
 
     private void settings(String name, String popupMethod) {
-        screen(name, SettingsMenu.class, (c, i) -> GeneralSettingsLocalStore.fromContext(c).clear(), a -> {
+        screen(name, SettingsMenu.class, (c, i) -> resetSettings(c), a -> {
             if (popupMethod != null) call(a, popupMethod);
         });
     }
@@ -336,6 +369,14 @@ class GalleryScreens {
         }
     }
 
+    // Undoes anything changed in the settings popups. Turning quizzes off there also turns off every question
+    private static void resetSettings(Context context) {
+        GeneralSettingsLocalStore.fromContext(context).clear();
+        for (String cards : new String[]{"QuizPrefs", "TaskPrefs", "TruthPrefs"}) {
+            WildCardSettingsLocalStore.fromContext(context, cards).clear();
+        }
+    }
+
     private static void startGame(Context context, Intent intent, Game.GameMode mode, int startingNumber, String currentPlayersClass, int playerCount) {
         List<Player> players = pretendPlayers(context, playerCount);
         for (Player player : players) {
@@ -344,9 +385,8 @@ class GalleryScreens {
         players.get(0).setClassChoice(currentPlayersClass);
         PlayerModelLocalStore.fromContext(context).saveSelectedPlayers(players);
 
-        GeneralSettingsLocalStore settings = GeneralSettingsLocalStore.fromContext(context);
-        settings.clear();
-        settings.setIsCatastrophesActivated(false); // So nothing random covers the screen being looked at
+        resetSettings(context);
+        GeneralSettingsLocalStore.fromContext(context).setIsCatastrophesActivated(false); // So nothing random covers the screen being looked at
         Game.getInstance().setPlayCards(false);
         Game.getInstance().setGameMode(mode);
         intent.putExtra("startingNumber", startingNumber);

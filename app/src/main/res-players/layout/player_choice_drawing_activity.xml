@@ -1,103 +1,137 @@
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/white"
-    tools:context=".playerChoice.drawing.DrawingPlayerModels"
-    android:fitsSystemWindows="true">
-
+    android:clipChildren="false"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    tools:context=".playerChoice.drawing.DrawingPlayerModels">
 
     <LinearLayout
-        android:id="@+id/topLinearLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center">
+        android:paddingHorizontal="10dp"
+        android:paddingTop="4dp">
 
-        <Button
-            android:id="@+id/colorButton"
-            android:layout_width="139dp"
-            android:layout_height="77dp"
-            android:background="@drawable/outlineforbutton"
-            android:textAllCaps="false"
-            android:textColor="@color/bluedark"
-            android:fontFamily="@font/viga"
-            android:textSize="20sp"
-            android:text="Color"
-            android:layout_margin="16dp"
-            style="?android:attr/buttonBarButtonStyle" />
+        <ImageButton
+            android:id="@+id/cancelButton"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
+            android:padding="4dp"
+            android:rotation="180"
+            android:scaleType="fitCenter"
+            android:src="@drawable/arrow_right" />
 
-        <Button
-            android:id="@+id/eraserButton"
-            android:layout_width="139dp"
-            android:layout_height="77dp"
-            android:background="@drawable/outlineforbutton"
-            android:textAllCaps="false"
-            android:textColor="@color/bluedark"
-            android:textSize="20sp"
-            android:text="Eraser\nmode"
-            android:fontFamily="@font/viga"
-            android:layout_margin="16dp"
-            android:layout_toRightOf="@+id/colorButton"
-            style="?android:attr/buttonBarButtonStyle" />
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
 
+        <ImageButton
+            android:id="@+id/undoButton"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Undo"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/drawing_undo" />
+
+        <ImageButton
+            android:id="@+id/clearButton"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Start again"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/drawing_clear" />
     </LinearLayout>
-
-    <SeekBar
-        android:id="@+id/penSizeSeekBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/topLinearLayout"
-        android:layout_marginTop="16dp"
-        android:max="50"
-        android:progress="5"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:thumb="@drawable/seekbar_thumb"
-        android:progressDrawable="@drawable/seekbar_custom" />
 
     <com.mydomain.countingdowngame.playerChoice.drawing.DrawingViewPlayerModels
         android:id="@+id/drawingView"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_above="@+id/linearLayout"
-        android:layout_below="@+id/penSizeSeekBar"
-        android:background="#FFFFFF"/>
+        android:layout_height="0dp"
+        android:layout_marginHorizontal="18dp"
+        android:layout_marginVertical="6dp"
+        android:layout_weight="1"
+        android:contentDescription="Your portrait" />
 
+    <!-- Always the same height, so the portrait doesn't move when the tool changes -->
     <LinearLayout
-        android:id="@+id/linearLayout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_alignParentBottom="true"
-        android:gravity="center">
+        android:layout_height="@dimen/drawing_tray"
+        android:clipChildren="false"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="14dp">
 
-        <Button
-            android:id="@+id/cancelButton"
-            android:layout_width="139dp"
-            android:layout_height="77dp"
-            android:background="@drawable/outlineforbutton"
-            android:textAllCaps="false"
-            android:textColor="@color/bluedark"
-            android:fontFamily="@font/viga"
-            android:textSize="20sp"
-            android:text="Cancel"
-            android:layout_margin="16dp"
-            style="?android:attr/buttonBarButtonStyle" />
+        <LinearLayout
+            android:id="@+id/sizeTray"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/drawing_size_tile"
+            android:clipChildren="false"
+            android:gravity="center" />
 
-        <Button
-            android:id="@+id/saveButton"
-            android:layout_width="139dp"
-            android:layout_height="77dp"
-            android:background="@drawable/outlineforbutton"
-            android:textAllCaps="false"
-            android:textColor="@color/bluedark"
-            android:textSize="20sp"
-            android:text="Save"
-            android:fontFamily="@font/viga"
-            android:layout_margin="16dp"
-            style="?android:attr/buttonBarButtonStyle" />
+        <LinearLayout
+            android:id="@+id/colorTray"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/drawing_colors"
+            android:clipChildren="false"
+            android:orientation="vertical" />
 
+        <LinearLayout
+            android:id="@+id/stickerTray"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone" />
     </LinearLayout>
 
-</RelativeLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="14dp">
+
+        <TextView
+            android:id="@+id/penTool"
+            style="@style/DrawingTool"
+            android:text="Pen"
+            app:drawableTopCompat="@drawable/drawing_pen" />
+
+        <TextView
+            android:id="@+id/fillTool"
+            style="@style/DrawingTool"
+            android:text="Fill"
+            app:drawableTopCompat="@drawable/drawing_fill" />
+
+        <TextView
+            android:id="@+id/eraserTool"
+            style="@style/DrawingTool"
+            android:text="Eraser"
+            app:drawableTopCompat="@drawable/drawing_eraser" />
+
+        <TextView
+            android:id="@+id/stickerTool"
+            style="@style/DrawingTool"
+            android:text="Stickers"
+            app:drawableTopCompat="@drawable/drawing_stickers" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/saveButton"
+        style="@style/PopupButton"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginVertical="@dimen/drawing_done_margin"
+        android:stateListAnimator="@null"
+        android:text="Done"
+        android:textAllCaps="false" />
+</LinearLayout>

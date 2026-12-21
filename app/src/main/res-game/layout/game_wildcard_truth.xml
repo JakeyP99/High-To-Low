@@ -1,74 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.mydomain.countingdowngame.utils.PopupFrame xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:popupIcon="@drawable/playingcards"
-    app:popupFlip="true">
+    android:clipChildren="false"
+    android:orientation="vertical">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <TextView
+        style="@style/PopupTitle"
+        android:text="Truth!" />
+
+    <TextView
+        android:id="@+id/textView_WildText"
+        style="@style/PopupText"
+        android:layout_marginVertical="14dp"
+        android:minHeight="110dp"
+        android:textSize="24sp" />
+
+    <LinearLayout
+        android:id="@+id/truthAnswers"
         android:layout_width="match_parent"
-        android:layout_height="340dp"
-        android:layout_weight="1"
-        android:padding="20dp">
+        android:layout_height="wrap_content">
 
-        <TextView
-            android:id="@+id/textView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/viga"
-            android:text="Truth!"
-            android:textAlignment="center"
-            android:textColor="@color/bluedark"
-            android:textSize="28sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <View
-            android:id="@+id/view_separator"
-            android:visibility="invisible"
-            android:layout_width="match_parent"
-            android:layout_height="2dp"
-            android:layout_marginTop="10dp"
-            android:alpha="0.2"
-            android:background="@color/bluedark"
-            app:layout_constraintTop_toBottomOf="@+id/textView" />
-
-        <TextView
-            android:id="@+id/textView_WildText"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
-            android:layout_marginBottom="15dp"
-            android:fontFamily="@font/viga"
-            android:gravity="center"
-            android:text="Give out a drink if you have ever checked a partner's phone without permission."
-            android:textAlignment="center"
-            android:textColor="@color/bluedark"
-            android:textSize="25sp"
-            app:layout_constrainedHeight="true"
-            app:layout_constraintBottom_toTopOf="@+id/btnBackWildCard"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/view_separator"
-            app:layout_constraintVertical_bias="0.5" />
-
-        <!-- Continue Button -->
         <Button
-            android:id="@+id/btnBackWildCard"
-            android:layout_width="160dp"
-            android:layout_height="60dp"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/mode_card"
-            android:fontFamily="@font/viga"
-            android:text="@string/continueTxt"
-            android:textAllCaps="false"
-            android:textColor="@color/bluedark"
-            android:textSize="20sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
+            android:id="@+id/btnNever"
+            style="@style/PopupChoice"
+            android:text="Never"
+            android:textAllCaps="false" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
-</com.mydomain.countingdowngame.utils.PopupFrame>
+        <Button
+            android:id="@+id/btnGuilty"
+            style="@style/PopupChoice"
+            android:text="I have"
+            android:textAllCaps="false" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btnTruthDone"
+        style="@style/WildCardButton"
+        android:layout_gravity="center_horizontal"
+        android:text="Done" />
+</LinearLayout>

@@ -43,6 +43,9 @@ import com.mydomain.countingdowngame.audio.AudioManager;
 import com.mydomain.countingdowngame.game.Game;
 
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -54,6 +57,7 @@ public class ScreenGallery extends AppCompatActivity {
     private static GalleryScreen opening;
     private static boolean watchingScreens;
     private LinearLayout openSection;
+    private LinearLayout openGroup;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -73,14 +77,25 @@ public class ScreenGallery extends AppCompatActivity {
         });
 
         fillGameSetUp(addSection(list, "Set up a game", R.drawable.tequila));
+        Map<String, Set<String>> groups = new HashMap<>();
+        for (GalleryScreen screen : GalleryScreens.all()) {
+            groups.computeIfAbsent(screen.category, c -> new HashSet<>()).add(screen.group);
+        }
+        String category = null;
         String group = null;
+        LinearLayout card = null;
         LinearLayout section = null;
         for (GalleryScreen screen : GalleryScreens.all()) {
+            if (!screen.category.equals(category)) {
+                category = screen.category;
+                group = null;
+                card = addSection(list, category, screen.categoryIcon);
+            }
             if (!screen.group.equals(group)) {
                 group = screen.group;
-                section = addSection(list, group, screen.icon);
+                section = groups.get(category).size() == 1 ? card : addGroup(card, group, screen.icon);
             }
-            section.addView(createRow(screen.name, v -> open(screen)));
+            section.addView(createRow(screen.name, section == card ? 66 : 76, v -> open(screen)));
         }
     }
 
@@ -95,39 +110,59 @@ public class ScreenGallery extends AppCompatActivity {
         params.setMargins(0, dp(5), 0, dp(5));
         list.addView(card, params);
 
+        LinearLayout inside = addFold(card, name, icon, false);
+        inside.setPadding(0, 0, 0, dp(10));
+        return inside;
+    }
+
+    /** Adds a smaller heading inside a card, which folds open in the same way. */
+    private LinearLayout addGroup(LinearLayout card, String name, int icon) {
+        LinearLayout group = createColumn();
+        card.addView(group);
+        return addFold(group, name, icon, true);
+    }
+
+    private LinearLayout addFold(LinearLayout parent, String name, int icon, boolean isGroup) {
         LinearLayout heading = new LinearLayout(this);
         heading.setGravity(Gravity.CENTER_VERTICAL);
-        heading.setPadding(dp(18), 0, dp(20), 0);
+        heading.setPadding(dp(isGroup ? 34 : 18), 0, dp(20), 0);
         heading.setBackgroundResource(getPressedBackground());
         ImageView picture = new ImageView(this);
         picture.setImageResource(icon);
-        heading.addView(picture, new LinearLayout.LayoutParams(dp(32), dp(32)));
-        TextView title = createText(name, 20);
+        heading.addView(picture, new LinearLayout.LayoutParams(dp(isGroup ? 26 : 32), dp(isGroup ? 26 : 32)));
+        TextView title = createText(name, isGroup ? 18 : 20);
         title.setPadding(dp(16), 0, 0, 0);
         heading.addView(title, new LinearLayout.LayoutParams(0, WRAP_CONTENT, 1));
         ImageView arrow = new ImageView(this);
         arrow.setImageResource(R.drawable.arrow_right);
         arrow.setRotation(90);
         heading.addView(arrow, new LinearLayout.LayoutParams(dp(18), dp(18)));
-        card.addView(heading, new LinearLayout.LayoutParams(MATCH_PARENT, dp(58)));
+        parent.addView(heading, new LinearLayout.LayoutParams(MATCH_PARENT, dp(isGroup ? 50 : 58)));
 
         LinearLayout inside = createColumn();
-        inside.setPadding(0, 0, 0, dp(10));
         inside.setVisibility(View.GONE);
         inside.setTag(arrow);
-        card.addView(inside);
-        heading.setOnClickListener(v -> toggle(inside));
+        parent.addView(inside);
+        heading.setOnClickListener(v -> toggle(inside, isGroup));
         return inside;
     }
 
-    // Only one section is open at a time, so the list stays short
-    private void toggle(LinearLayout section) {
+    // Only one card, and one group inside it, is open at a time, so the list stays short
+    private void toggle(LinearLayout section, boolean isGroup) {
         TransitionManager.beginDelayedTransition(findViewById(android.R.id.content), new AutoTransition().setDuration(160));
-        LinearLayout previous = openSection;
-        openSection = null;
-        if (previous != null) setOpen(previous, false);
+        LinearLayout previous = isGroup ? openGroup : openSection;
+        if (openGroup != null) setOpen(openGroup, false);
+        openGroup = null;
+        if (!isGroup) {
+            if (previous != null) setOpen(previous, false);
+            openSection = null;
+        }
         if (previous == section) return;
-        openSection = section;
+        if (isGroup) {
+            openGroup = section;
+        } else {
+            openSection = section;
+        }
         setOpen(section, true);
         View card = (View) section.getParent(); // Keeps the title in view too
         card.postDelayed(() -> card.requestRectangleOnScreen(new Rect(0, 0, card.getWidth(), card.getHeight())), 200);
@@ -205,11 +240,11 @@ public class ScreenGallery extends AppCompatActivity {
         return column;
     }
 
-    private TextView createRow(String name, View.OnClickListener onClick) {
+    private TextView createRow(String name, int indent, View.OnClickListener onClick) {
         TextView row = createText(name, 17);
         row.setMinHeight(dp(48));
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(66), 0, dp(20), 0); // Lines up with the section's name
+        row.setPadding(dp(indent), 0, dp(20), 0); // Lines up with the name above
         row.setBackgroundResource(getPressedBackground());
         row.setOnClickListener(onClick);
         return row;

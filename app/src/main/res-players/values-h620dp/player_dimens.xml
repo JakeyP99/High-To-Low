@@ -2,4 +2,9 @@
 <resources>
     <dimen name="class_tile_icon">58dp</dimen>
     <dimen name="class_tile_gap">10dp</dimen>
+    <dimen name="drawing_tray">150dp</dimen>
+    <dimen name="drawing_size_tile">46dp</dimen>
+    <dimen name="drawing_colors">100dp</dimen>
+    <dimen name="drawing_done_margin">14dp</dimen>
+    <dimen name="drawing_dice_padding">14dp</dimen>
 </resources>

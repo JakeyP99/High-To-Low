@@ -186,17 +186,11 @@ public class ActiveAbilities extends ButtonUtilsActivity {
 
     public static void handleSurvivorClass(Player currentPlayer) {
         if (Game.getInstance().getCurrentNumber() > 1) {
-            halveCurrentNumber();
+            activity.halveNumber();
             markAbilityUsed(SURVIVOR, currentPlayer);
             AudioManager.getInstance().playSoundEffects(activity, SURVIVOR);
             hideAbilityButton();
         }
-    }
-
-    public static void halveCurrentNumber() {
-        int currentNumber = game.getCurrentNumber();
-        int updatedNumber = Math.max(currentNumber / 2, 1);
-        MainActivityGame.updateNumber(updatedNumber);
     }
 
     public static void handleArcherClass(Player currentPlayer) {

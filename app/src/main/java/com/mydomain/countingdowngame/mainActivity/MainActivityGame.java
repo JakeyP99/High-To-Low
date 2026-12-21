@@ -293,7 +293,7 @@ public class MainActivityGame extends SharedMainActivity {
     private void setupButtonActions() {
         btnUtils.setStyledButton(btnGenerate, this::handleGenerateClick);
 
-        btnUtils.setButton(playerImage, this::characterClassDescriptions);
+        btnUtils.setStyledButton(playerImage, this::characterClassDescriptions);
         btnUtils.setButton(btnWildContinue, this::wildCardContinue);
         btnUtils.setStyledButton(btnClassAbility, ActiveAbilities::activateActiveAbility);
 
@@ -430,6 +430,25 @@ public class MainActivityGame extends SharedMainActivity {
             updateNumberText(); // Use logic-aware display
             game.nextPlayer();
         }
+    }
+
+    /** Slices the number in two, then the new one lands in its place. */
+    public void halveNumber() {
+        disableButtons();
+        NumberSliceView slice = findViewById(R.id.numberSlice);
+        slice.slice(numberCounterText, () -> {
+            numberCounterText.setVisibility(View.VISIBLE);
+            numberCounterText.setScaleX(1.7f);
+            numberCounterText.setScaleY(1.7f);
+            btnGenerate.slam();
+            btnUtils.vibrateDevice();
+            numberCounterText.animate().scaleX(1).scaleY(1).setDuration(300).setInterpolator(new OvershootInterpolator(2)).withEndAction(() -> {
+                enableButtons();
+                btnClassAbility.setVisibility(View.GONE); // Just used, so its cooldown shows from the next turn
+            });
+        });
+        numberCounterText.setVisibility(View.INVISIBLE);
+        updateNumber(Math.max(game.getCurrentNumber() / 2, 1));
     }
 
     private void updateTurnCounter() {

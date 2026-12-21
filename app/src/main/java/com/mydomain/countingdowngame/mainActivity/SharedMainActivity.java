@@ -39,21 +39,6 @@ public class SharedMainActivity extends ButtonUtilsActivity {
         }
     }
 
-    public static class TextSizeCalculatorQuizAnswers {
-        public static int calculateTextSizeBasedOnCharacterCount(String text) {
-            int textSize;
-            int charCount = text.length();
-            if (charCount <= 10) {
-                textSize = 25;
-            } else if (charCount <= 20) {
-                textSize = 20;
-            } else {
-                textSize = 15;
-            }
-            return textSize;
-        }
-    }
-
     public static class TextSizeCalculatorQuizQuestion {
         public static int calculateTextSizeBasedOnCharacterCount(String text) {
             int textSize;

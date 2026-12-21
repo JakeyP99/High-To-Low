@@ -4,6 +4,7 @@ Android drinking game in Java. The package is still `com.mydomain.countingdownga
 Quick build check: `./gradlew assembleDebug -q`. There are no tests in the repo.
 To see any screen or popup without playing: run "Screen Gallery" in Android Studio (or `./gradlew showGallery`).
 It is a separate app in `app/src/gallery` with its own players and statistics. Add new screens to `GalleryScreens`. It opens muted.
+Its first page stays short: each `category` card holds `group`s that fold open inside it. Put new screens in an existing group.
 After finishing a change, always run `./gradlew showGallery` to put it on Jake's connected phone. No need to ask.
 
 ## Design decisions
@@ -18,6 +19,8 @@ After finishing a change, always run `./gradlew showGallery` to put it on Jake's
   The table starts small with 2 seats and grows as players join, up to full size at 6. After that the seats shrink.
   Hold a player to edit or delete. The "+" tile creates a player. In Standard Mode a player joins the table
   only after confirming a class. The Play button is narrow in width.
+- Drawing a portrait: the canvas is round, as every photo is shown in a circle. Pen, fill, eraser and stickers, with only the
+  chosen tool's options showing. Stickers can be dragged, pinched, or dragged off to remove. The dice makes a random face.
 - Number choice: Quick (10), Normal (100) and Long (5000) buttons, or type any number. No random button.
   "About X rolls" shows the average game length. The last number is remembered.
   Start is disabled while faint, with no sound or vibration.
@@ -28,11 +31,16 @@ After finishing a change, always run `./gradlew showGallery` to put it on Jake's
   The number beats like a heart from about 30 down. Rolls slam down and hold before the turn passes, longer when tense,
   with short callouts for memorable rolls ("Phew!", "Timber!"). The next player waits beside the current one and swoops in.
   Wildcards and ability are two cards at the bottom, with count and cooldown badges.
-- The player's class icon sits on their photo. How to play, music and exit live in the menu button, top right.
+- The player's class icon sits on their photo. The photo and power-up icons don't highlight when held. How to play, music and exit live in the menu button, top right.
 - Every popup uses `PopupFrame` (a game card with its picture in a badge on top that springs in) with `GamePopupTheme`.
   No dividers or repeated titles. Several events at once are a pile of cards you tap away one by one; wildcards flip over.
 - The Gambler's three games share one card table (`GamblerGames`), with poker chips showing who owes how many drinks.
 - Normal rolls spin a slot machine reel (`NumberReelView`) that slows straight onto the result. No fake near misses, and keep it readable, not blurry.
+- Wildcards (`WildCardPopup`) flip in face up, with no tap to turn them over. They end on the reason, a glass per drink (`DrinkGlassesView`:
+  fills when giving, tips and empties when drinking) and big words ("Give 1").
+  Quiz: game show tiles A to D, a drum roll, then the answer. No countdown on questions. Truth: shown straight away, no "hold to peek".
+  Task: just the task and Done, no timer. No "chicken out" button on tasks or truths.
+- Survivor's ability slices the number in two (`NumberSliceView`), the halves drop, then the halved number lands.
 - Double or Nothing asks "Activate?" Yes or No first, then is a coin toss (`DoubleOrNothing`): 0 on one side, the doubled drinks on the other. It teeters on its edge first. No third "keep my drinks" button on the coin screen.
 - Confetti is drawn in code: `PopupFrame.throwConfetti(view)`. Don't use `confetti.gif`, it looks blurry.
 

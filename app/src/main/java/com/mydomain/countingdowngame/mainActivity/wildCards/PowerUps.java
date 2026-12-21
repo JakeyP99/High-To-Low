@@ -487,7 +487,7 @@ public class PowerUps {
             powerUpLeft.setImageResource(getPowerUpIcon(pName));
             stopGifAnimation(powerUpLeft);
             // Click to show details first
-            activity.btnUtils.setButton(powerUpLeft, () -> showPowerUpDetails(pName, player));
+            activity.btnUtils.setStyledButton(powerUpLeft, () -> showPowerUpDetails(pName, player));
         } else {
             powerUpLeft.setVisibility(View.GONE);
         }
@@ -498,7 +498,7 @@ public class PowerUps {
             powerUpRight.setImageResource(getPowerUpIcon(pName));
             stopGifAnimation(powerUpRight);
             // Click to show details first
-            activity.btnUtils.setButton(powerUpRight, () -> showPowerUpDetails(pName, player));
+            activity.btnUtils.setStyledButton(powerUpRight, () -> showPowerUpDetails(pName, player));
         } else {
             powerUpRight.setVisibility(View.GONE);
         }
