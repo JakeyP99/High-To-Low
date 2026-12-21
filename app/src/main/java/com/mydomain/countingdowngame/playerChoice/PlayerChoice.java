@@ -18,13 +18,11 @@ import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
@@ -37,7 +35,6 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.viewpager.widget.ViewPager;
 
 import com.google.gson.Gson;
 import com.mydomain.countingdowngame.R;
@@ -47,13 +44,12 @@ import com.mydomain.countingdowngame.mainActivity.classAbilities.AbilityComplime
 import com.mydomain.countingdowngame.numberChoice.NumberChoice;
 import com.mydomain.countingdowngame.player.Player;
 import com.mydomain.countingdowngame.playerChoice.createPlayer.CharacterClassDescriptions;
-import com.mydomain.countingdowngame.playerChoice.createPlayer.CharacterClassPagerAdapter;
+import com.mydomain.countingdowngame.playerChoice.createPlayer.ClassPicker;
 import com.mydomain.countingdowngame.playerChoice.createPlayer.CharacterClassStore;
 import com.mydomain.countingdowngame.playerChoice.createPlayer.PlayerModelLocalStore;
 import com.mydomain.countingdowngame.playerChoice.drawing.DrawingPlayerModels;
 import com.mydomain.countingdowngame.settings.GeneralSettingsLocalStore;
 import com.mydomain.countingdowngame.statistics.Statistics;
-import com.tbuonomo.viewpagerdotsindicator.DotsIndicator;
 
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
@@ -80,7 +76,7 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
     private PlayerTableView playerTable;
     private TextView playerHintTextView;
     private Player editingPlayer;
-    private AlertDialog classDialog;
+    private ClassPicker classPicker;
 
     @Override
     protected void onResume() {
@@ -323,114 +319,14 @@ public class PlayerChoice extends playerChoiceComplimentary implements PlayerLis
     }
 
     private void chooseClass(int position) {
-        if (classDialog != null && classDialog.isShowing()) return; // Ignore a double tap
+        if (classPicker != null && classPicker.isShowing()) return; // Ignore a double tap
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.CustomAlertDialogTheme);
-        LayoutInflater inflater = getLayoutInflater();
-
-        View dialogView = inflater.inflate(R.layout.player_choice_characterclass_selection, null);
-        Button confirmClass = dialogView.findViewById(R.id.btnConfirmClass);
-
-        List<CharacterClassStore> characterClasses = getSelectableClasses();
-
-        int itemsPerPage = 1;
-        List<List<CharacterClassStore>> pages = new ArrayList<>();
-        for (int i = 0; i < characterClasses.size(); i += itemsPerPage) {
-            int endIndex = Math.min(i + itemsPerPage, characterClasses.size());
-            pages.add(characterClasses.subList(i, endIndex));
-        }
-
-        ViewPager viewPager = dialogView.findViewById(R.id.classRecyclerView);
-        DotsIndicator dotsIndicator = dialogView.findViewById(R.id.dots_indicator);
-
-        CharacterClassPagerAdapter pagerAdapter = new CharacterClassPagerAdapter(pages);
-        pagerAdapter.setInfinite(true);
-        viewPager.setAdapter(pagerAdapter);
-
-        // Setup a fake ViewPager to trick the DotsIndicator into only showing real pages
-        ViewPager fakeViewPager = new ViewPager(this);
-        CharacterClassPagerAdapter dotsAdapter = new CharacterClassPagerAdapter(pages);
-        dotsAdapter.setInfinite(false);
-        fakeViewPager.setAdapter(dotsAdapter);
-        dotsIndicator.setViewPager(fakeViewPager);
-
-        // Add fakeViewPager to the hierarchy so it can animate and sync the dots
-        fakeViewPager.setVisibility(View.INVISIBLE);
-        ViewGroup root = (ViewGroup) dialogView;
-        root.addView(fakeViewPager, new ViewGroup.LayoutParams(100, 100));
-
-        int realCount = pages.size();
-        int initialPosition = (Integer.MAX_VALUE / 2) - ((Integer.MAX_VALUE / 2) % realCount);
-        viewPager.setCurrentItem(initialPosition, false);
-        fakeViewPager.setCurrentItem(0, false);
-
-        viewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
-            @Override
-            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
-                // Sync the fake ViewPager for the dots to show smooth movement
-                // We use fake drag to trigger the indicator's scroll listeners
-                if (fakeViewPager.isFakeDragging() || fakeViewPager.beginFakeDrag()) {
-                    float totalScroll = (position % realCount + positionOffset);
-                    float fakeViewPagerScroll = fakeViewPager.getScrollX();
-                    float targetScroll = totalScroll * fakeViewPager.getWidth();
-                    float delta = targetScroll - fakeViewPagerScroll;
-                    fakeViewPager.fakeDragBy(-delta); // ViewPager scroll is inverted relative to drag
-                }
-            }
-
-            @Override
-            public void onPageSelected(int position) {
-                if (fakeViewPager.isFakeDragging()) {
-                    fakeViewPager.endFakeDrag();
-                }
-                fakeViewPager.setCurrentItem(position % realCount, true);
-            }
-
-            @Override
-            public void onPageScrollStateChanged(int state) {
-                if (state == ViewPager.SCROLL_STATE_IDLE && fakeViewPager.isFakeDragging()) {
-                    fakeViewPager.endFakeDrag();
-                }
-            }
+        Player player = playerList.get(position);
+        classPicker = new ClassPicker(this, getSelectableClasses(), characterClass -> {
+            selectPlayer(player, characterClass.getClassName());
+            AbilityComplimentary.assignActiveAbilityCooldown(player);
         });
-
-        ImageView btnNext = dialogView.findViewById(R.id.btnNext);
-        ImageView btnPrevious = dialogView.findViewById(R.id.btnPrevious);
-
-        btnNext.setOnClickListener(v -> viewPager.setCurrentItem(viewPager.getCurrentItem() + 1, true));
-        btnPrevious.setOnClickListener(v -> viewPager.setCurrentItem(viewPager.getCurrentItem() - 1, true));
-
-        builder.setView(dialogView);
-        AlertDialog dialog = builder.create();
-        classDialog = dialog;
-        dialog.show();
-        btnUtils.setButton(confirmClass, () -> handleConfirmClick(position, dialog));
-
-    }
-
-    private void handleConfirmClick(int position, AlertDialog dialog) {
-        Player selectedPlayer = playerList.get(position);
-        ViewPager viewPager = dialog.findViewById(R.id.classRecyclerView);
-
-        if (viewPager != null) {
-            List<CharacterClassStore> characterClasses = getSelectableClasses();
-            int realCount = characterClasses.size();
-            int selectedPage = viewPager.getCurrentItem();
-            int actualIndex = selectedPage % realCount;
-            CharacterClassStore selectedCharacterClass = characterClasses.get(actualIndex);
-
-            if (selectedCharacterClass != null) {
-                selectPlayer(selectedPlayer, selectedCharacterClass.getClassName());
-                AbilityComplimentary.assignActiveAbilityCooldown(selectedPlayer);
-                dialog.dismiss();
-            } else {
-                selectPlayer(selectedPlayer, null);
-                StyleableToast.makeText(this, selectedPlayer.getName() + " chose no class!", R.style.newToast).show();
-                dialog.dismiss();
-            }
-        } else {
-            dialog.dismiss();
-        }
+        classPicker.show();
     }
 
     private void chooseCharacterCreation() {

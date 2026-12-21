@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/class_ability_card"
+    android:orientation="vertical"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="7dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/abilityIcon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginEnd="4dp"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/abilityLabel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/viga"
+            android:textColor="@color/bluedark"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/abilityCooldown"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/class_cooldown"
+            android:fontFamily="@font/viga"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="1dp"
+            android:textColor="@color/white"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/abilityDescription"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:fontFamily="@font/viga"
+        android:textColor="@color/bluedark"
+        android:textSize="13sp" />
+</LinearLayout>

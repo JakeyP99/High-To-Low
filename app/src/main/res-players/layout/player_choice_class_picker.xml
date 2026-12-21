@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/rounded_background"
+    android:clipChildren="false"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="12dp"
+    android:paddingTop="18dp"
+    android:paddingBottom="16dp">
+
+    <!-- The stage shrinks on short screens, so everything else stays in view -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="140dp"
+        android:layout_weight="1">
+
+        <pl.droidsonroids.gif.GifImageView
+            android:id="@+id/classImage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginVertical="22dp"
+            android:importantForAccessibility="no" />
+
+        <!-- In front, as the class pictures have white corners -->
+        <ImageView
+            android:id="@+id/classRing"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:src="@drawable/class_stage_ring" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/className"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:fontFamily="@font/viga"
+        android:textColor="@color/bluedark"
+        android:textSize="28sp" />
+
+    <TextView
+        android:id="@+id/classQuote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:alpha="0.7"
+        android:gravity="center"
+        android:minLines="2"
+        android:textColor="@color/bluedark"
+        android:textSize="13sp"
+        android:textStyle="italic" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:minHeight="166dp"
+        android:orientation="vertical">
+
+        <include
+            android:id="@+id/classActive"
+            layout="@layout/player_choice_class_ability" />
+
+        <include
+            android:id="@+id/classPassive"
+            layout="@layout/player_choice_class_ability"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" />
+    </LinearLayout>
+
+    <GridLayout
+        android:id="@+id/classGrid"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:clipChildren="false"
+        android:columnCount="6" />
+
+    <Button
+        android:id="@+id/btnConfirmClass"
+        style="?android:attr/borderlessButtonStyle"
+        android:layout_width="270dp"
+        android:layout_height="54dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/number_button"
+        android:fontFamily="@font/viga"
+        android:maxLines="1"
+        android:textAllCaps="false"
+        android:textColor="@color/bluedark"
+        android:textSize="20sp" />
+</LinearLayout>

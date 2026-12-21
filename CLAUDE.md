@@ -9,6 +9,8 @@ Quick build check: `./gradlew assembleDebug -q`. There are no tests in the repo.
 - Home screen: original layout plus the spinning countdown wheel (kept thin) and rising fizz.
   Bubbles are on the home screen only, and must disappear behind buttons. A full arcade-style redesign was tried and rejected.
 - Choose Mode popup: a 2x2 grid of cards (icon, name, short line saying what the mode does), white with navy outlines.
+- Class picker: a character select screen. The chosen class stands on a stage at the top with ability cards below it,
+  and a small round portrait of every class to pick from. No swiping, no hidden text.
 - Player selection: players sit around a table in turn order, with no count or text in the middle.
   The table starts small with 2 seats and grows as players join, up to full size at 6. After that the seats shrink.
   Hold a player to edit or delete. The "+" tile creates a player. In Standard Mode a player joins the table
@@ -17,7 +19,7 @@ Quick build check: `./gradlew assembleDebug -q`. There are no tests in the repo.
   "About X rolls" shows the average game length. The last number is remembered.
   Start is disabled while faint, with no sound or vibration.
 - Roulette uses the same screen but asks "How many chambers?" with buttons for 2 to 9. Each player always gets 1 bullet.
-
+H
 ## Game rules decided (don't "fix" these)
 
 - Lower numbers give higher odds of winning a class in Class Hunt and Crazy. This is intended.
