@@ -1,282 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/rounded_background"
-    android:orientation="vertical"
-    android:padding="24dp">
+    android:scrollbars="none">
 
-    <!-- Header Section -->
-    <TextView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:fontFamily="@font/viga"
-        android:paddingTop="10dp"
-        android:text="Choose Mode"
-        android:textAlignment="center"
-        android:textColor="@color/bluedark"
-        android:textSize="35sp" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="2dp"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginVertical="12dp"
-        android:alpha="0.1"
-        android:background="@color/bluedark" />
-
-    <!-- Mode 1: Classic -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/btn_mode_classic"
-        android:layout_width="match_parent"
-        android:layout_height="85dp"
-        android:layout_marginTop="12dp"
-        android:background="@drawable/outlineforbutton"
-        android:clickable="true"
-        android:focusable="true"
-        android:padding="12dp">
-
-        <ImageView
-            android:id="@+id/iconClassic"
-            android:layout_width="45dp"
-            android:layout_height="45dp"
-            android:src="@drawable/selection"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+        android:orientation="vertical"
+        android:paddingHorizontal="14dp"
+        android:paddingTop="24dp"
+        android:paddingBottom="20dp">
 
         <TextView
-            android:id="@+id/textClassic"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="8dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="12dp"
             android:fontFamily="@font/viga"
-            android:text="Standard Mode"
+            android:text="Choose Mode"
             android:textColor="@color/bluedark"
-            android:textSize="25sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toTopOf="@id/subClassic"
-            app:layout_constraintEnd_toStartOf="@id/arrowClassic"
-            app:layout_constraintStart_toEndOf="@id/iconClassic"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_chainStyle="packed" />
+            android:textSize="32sp" />
 
-        <TextView
-            android:id="@+id/subClassic"
-            android:layout_width="0dp"
+        <GridLayout
+            android:id="@+id/modeGrid"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:alpha="0.7"
-            android:fontFamily="@font/viga"
-            android:text="Everyone picks a class!"
-            android:textColor="@color/bluedark"
-            android:textSize="15sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="@id/textClassic"
-            app:layout_constraintStart_toStartOf="@id/textClassic"
-            app:layout_constraintTop_toBottomOf="@id/textClassic" />
-
-        <ImageView
-            android:id="@+id/arrowClassic"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:alpha="0.3"
-            android:src="@drawable/arrow_right"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <!-- Mode 2: Class Hunt -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/btn_mode_class_hunt"
-        android:layout_width="match_parent"
-        android:layout_height="85dp"
-        android:layout_marginTop="16dp"
-        android:background="@drawable/outlineforbutton"
-        android:clickable="true"
-        android:focusable="true"
-        android:padding="12dp">
-
-        <ImageView
-            android:id="@+id/iconHunt"
-            android:layout_width="45dp"
-            android:layout_height="45dp"
-            android:src="@drawable/target"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/textHunt"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="8dp"
-            android:fontFamily="@font/viga"
-            android:text="Class Hunt"
-            android:textColor="@color/bluedark"
-            android:textSize="25sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toTopOf="@id/subHunt"
-            app:layout_constraintEnd_toStartOf="@id/arrowHunt"
-            app:layout_constraintStart_toEndOf="@id/iconHunt"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_chainStyle="packed" />
-
-        <TextView
-            android:id="@+id/subHunt"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:alpha="0.7"
-            android:fontFamily="@font/viga"
-            android:text="Unlock classes randomly"
-            android:textColor="@color/bluedark"
-            android:textSize="15sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="@id/textHunt"
-            app:layout_constraintStart_toStartOf="@id/textHunt"
-            app:layout_constraintTop_toBottomOf="@id/textHunt" />
-
-        <ImageView
-            android:id="@+id/arrowHunt"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:alpha="0.3"
-            android:src="@drawable/arrow_right"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <!-- Mode 3: Crazy Mode -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/btn_mode_crazy"
-        android:layout_width="match_parent"
-        android:layout_height="85dp"
-        android:layout_marginTop="16dp"
-        android:background="@drawable/outlineforbutton"
-        android:clickable="true"
-        android:focusable="true"
-        android:padding="12dp">
-
-        <pl.droidsonroids.gif.GifImageView
-            android:id="@+id/iconCrazy"
-            android:layout_width="45dp"
-            android:layout_height="45dp"
-            android:src="@drawable/crazy"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/textCrazy"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="8dp"
-            android:fontFamily="@font/viga"
-            android:text="Crazy Mode"
-            android:textColor="@color/bluedark"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toTopOf="@id/subCrazy"
-            app:layout_constraintEnd_toStartOf="@id/arrowCrazy"
-            app:layout_constraintStart_toEndOf="@id/iconCrazy"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_chainStyle="packed" />
-
-        <TextView
-            android:id="@+id/subCrazy"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:alpha="0.7"
-            android:fontFamily="@font/viga"
-            android:text="Stack multiple classes for pure chaos!"
-            android:textColor="@color/bluedark"
-            android:textSize="13sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="@id/textCrazy"
-            app:layout_constraintStart_toStartOf="@id/textCrazy"
-            app:layout_constraintTop_toBottomOf="@id/textCrazy" />
-
-        <ImageView
-            android:id="@+id/arrowCrazy"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:alpha="0.3"
-            android:src="@drawable/arrow_right"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <!-- Mode 4: Quiz Run -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/btn_mode_quiz_run"
-        android:layout_width="match_parent"
-        android:layout_height="85dp"
-        android:layout_marginTop="16dp"
-        android:background="@drawable/outlineforbutton"
-        android:clickable="true"
-        android:focusable="true"
-        android:padding="12dp">
-
-        <ImageView
-            android:id="@+id/iconQuizRun"
-            android:layout_width="45dp"
-            android:layout_height="45dp"
-            android:src="@drawable/question"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/textQuizRun"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="8dp"
-            android:fontFamily="@font/viga"
-            android:text="Quiz Run"
-            android:textColor="@color/bluedark"
-            android:textSize="25sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toTopOf="@id/subQuizRun"
-            app:layout_constraintEnd_toStartOf="@id/arrowQuizRun"
-            app:layout_constraintStart_toEndOf="@id/iconQuizRun"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_chainStyle="packed" />
-
-        <TextView
-            android:id="@+id/subQuizRun"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:alpha="0.7"
-            android:fontFamily="@font/viga"
-            android:text="Game mode for quiz lovers!"
-            android:textColor="@color/bluedark"
-            android:textSize="15sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="@id/textQuizRun"
-            app:layout_constraintStart_toStartOf="@id/textQuizRun"
-            app:layout_constraintTop_toBottomOf="@id/textQuizRun" />
-
-        <ImageView
-            android:id="@+id/arrowQuizRun"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:alpha="0.3"
-            android:src="@drawable/arrow_right"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-</LinearLayout>
+            android:columnCount="2" />
+    </LinearLayout>
+</ScrollView>

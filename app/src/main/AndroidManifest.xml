@@ -55,6 +55,7 @@
 
         <activity
             android:name=".numberChoice.NumberChoice"
+            android:windowSoftInputMode="stateHidden|adjustResize"
             android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             tools:ignore="LockedOrientationActivity" />

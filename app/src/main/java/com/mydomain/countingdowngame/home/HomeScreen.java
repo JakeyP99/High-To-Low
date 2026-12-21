@@ -2,8 +2,10 @@ package com.mydomain.countingdowngame.home;
 
 import android.app.AlertDialog;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.GridLayout;
+import android.widget.ImageView;
+import android.widget.TextView;
 
 import com.mydomain.countingdowngame.R;
 import com.mydomain.countingdowngame.audio.AudioManager;
@@ -74,42 +76,40 @@ public class HomeScreen extends playerChoiceComplimentary {
     }
 
     private void showGameModeDialog() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.CustomAlertDialogTheme);
-        LayoutInflater inflater = getLayoutInflater();
+        View dialogView = getLayoutInflater().inflate(R.layout.home_screen_choose_mode, null);
+        AlertDialog dialog = new AlertDialog.Builder(this, R.style.CustomAlertDialogTheme).setView(dialogView).create();
+        GridLayout grid = dialogView.findViewById(R.id.modeGrid);
 
-        View dialogView = inflater.inflate(R.layout.home_screen_choose_mode, null);
-        View btnClassic = dialogView.findViewById(R.id.btn_mode_classic);
-        View btnHunt = dialogView.findViewById(R.id.btn_mode_class_hunt);
-        View btnCrazy = dialogView.findViewById(R.id.btn_mode_crazy);
-        View btnQuizRun = dialogView.findViewById(R.id.btn_mode_quiz_run);
-
-        AlertDialog dialog = builder.setView(dialogView).create();
-
-        btnUtils.setButton(btnClassic, () -> {
-            Game.getInstance().setGameMode(Game.GameMode.CLASSIC);
-            dialog.dismiss();
-            gotoPlayerChoice();
-        });
-
-        btnUtils.setButton(btnHunt, () -> {
-            Game.getInstance().setGameMode(Game.GameMode.CLASS_HUNT);
-            dialog.dismiss();
-            gotoPlayerChoice();
-        });
-
-        btnUtils.setButton(btnCrazy, () -> {
-            Game.getInstance().setGameMode(Game.GameMode.CRAZY);
-            dialog.dismiss();
-            gotoPlayerChoice();
-        });
-
-        btnUtils.setButton(btnQuizRun, () -> {
-            Game.getInstance().setGameMode(Game.GameMode.QUIZ_RUN);
-            dialog.dismiss();
-            gotoPlayerChoice();
-        });
+        addModeCard(grid, dialog, Game.GameMode.CLASSIC, R.drawable.selection, "Standard", "Everyone picks\na class");
+        addModeCard(grid, dialog, Game.GameMode.CLASS_HUNT, R.drawable.target, "Class Hunt", "Win a class\nas you play");
+        addModeCard(grid, dialog, Game.GameMode.CRAZY, R.drawable.crazy, "Crazy", "Keep stacking\nclasses");
+        addModeCard(grid, dialog, Game.GameMode.QUIZ_RUN, R.drawable.question, "Quiz Run", "Answer right\nor roll");
 
         dialog.show();
+    }
+
+    private void addModeCard(GridLayout grid, AlertDialog dialog, Game.GameMode mode, int icon, String name, String description) {
+        View card = getLayoutInflater().inflate(R.layout.home_screen_mode_card, grid, false);
+        card.<ImageView>findViewById(R.id.modeIcon).setImageResource(icon);
+        card.<TextView>findViewById(R.id.modeName).setText(name);
+        card.<TextView>findViewById(R.id.modeDescription).setText(description);
+
+        GridLayout.LayoutParams params = (GridLayout.LayoutParams) card.getLayoutParams();
+        params.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f); // Equal widths
+        params.rowSpec = GridLayout.spec(GridLayout.UNDEFINED, GridLayout.FILL); // Equal heights in a row
+
+        btnUtils.setStyledButton(card, () -> {
+            Game.getInstance().setGameMode(mode);
+            dialog.dismiss();
+            gotoPlayerChoice();
+        });
+
+        // Pop in one after another
+        card.setAlpha(0);
+        card.setScaleX(0.8f);
+        card.setScaleY(0.8f);
+        card.animate().alpha(1).scaleX(1).scaleY(1).setDuration(220).setStartDelay(60L * grid.getChildCount());
+        grid.addView(card);
     }
 
     private void setupDrinkGif() {

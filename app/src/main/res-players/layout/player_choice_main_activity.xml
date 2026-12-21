@@ -8,10 +8,6 @@
     android:background="@color/white"
     tools:context=".playerChoice.PlayerChoice">
 
-    <com.mydomain.countingdowngame.home.FizzView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">

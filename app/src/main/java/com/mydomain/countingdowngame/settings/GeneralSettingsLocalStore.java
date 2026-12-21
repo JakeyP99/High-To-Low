@@ -111,6 +111,18 @@ public class GeneralSettingsLocalStore {
         setIntPreference("playerChamberCount", value);
     }
 
+    public int chamberCount() {
+        return getIntPreference("playerChamberCount", 0);
+    }
+
+    public int startingNumber() {
+        return getIntPreference("startingNumber", 0);
+    }
+
+    public void setStartingNumber(int value) {
+        setIntPreference("startingNumber", value);
+    }
+
     public void clear() {
         mPref.edit().clear().apply();
     }

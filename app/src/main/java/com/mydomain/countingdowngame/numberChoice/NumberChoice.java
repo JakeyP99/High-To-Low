@@ -1,19 +1,17 @@
 package com.mydomain.countingdowngame.numberChoice;
 
 import android.content.Intent;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.text.InputFilter;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.util.TypedValue;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.GridLayout;
 import android.widget.TextView;
 
-import androidx.activity.OnBackPressedCallback;
-
-import com.daimajia.androidanimations.library.Techniques;
-import com.daimajia.androidanimations.library.YoYo;
 import com.mydomain.countingdowngame.R;
 import com.mydomain.countingdowngame.audio.AudioManager;
 import com.mydomain.countingdowngame.game.Game;
@@ -21,209 +19,170 @@ import com.mydomain.countingdowngame.mainActivityRoulette.MainActivityRoulette;
 import com.mydomain.countingdowngame.settings.GeneralSettingsLocalStore;
 import com.mydomain.countingdowngame.utils.ButtonUtilsActivity;
 
-import java.util.Random;
+import pl.droidsonroids.gif.GifImageView;
 
-import io.github.muddz.styleabletoast.StyleableToast;
-
+/**
+ * Picks the starting number, or the number of chambers in Roulette Mode.
+ */
 public class NumberChoice extends ButtonUtilsActivity {
-    private int startingNumber;
-    private EditText originalNumberField;
-    private pl.droidsonroids.gif.GifImageView muteGif;
-    private pl.droidsonroids.gif.GifImageView soundGif;
-    private boolean isGenerating = false;
+    private static final int MIN_CHAMBERS = 2; // With only one, the first shot always hits
+    private static final int MAX_CHAMBERS = 9;
+
+    private boolean isRoulette;
     private boolean isStartingGame = false;
+    private int chosenNumber; // 0 until one is chosen
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        isStartingGame = false;
-        originalNumberField.setText("");
-        originalNumberField.setFocusableInTouchMode(true);
-        originalNumberField.setFocusable(true);
-
-        boolean isMuted = getMuteSoundState();
-        AudioManager.updateMuteButton(isMuted, muteGif, soundGif);
-    }
+    private EditText numberField;
+    private TextView gameLengthText;
+    private GridLayout options;
+    private View btnStart;
+    private GifImageView muteGif;
+    private GifImageView soundGif;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.number_choice_main_activity);
+        isRoulette = Game.getInstance().isPlayCards();
 
-        initializeViews();
-        setupAudioManagerForMuteButtons(muteGif, soundGif);
-        resetStartingNumber();
-        setupButtonControls();
-
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                if (!isGenerating) {
-                    finish();
-                }
-            }
-        });
-    }
-
-    private void initializeViews() {
         muteGif = findViewById(R.id.muteGif);
         soundGif = findViewById(R.id.soundGif);
-        originalNumberField = findViewById(R.id.EditTextView_numberchoice);
-        TextView gameTitle = findViewById(R.id.TextView_GameTitle);
+        numberField = findViewById(R.id.EditTextView_numberchoice);
+        gameLengthText = findViewById(R.id.gameLengthTextView);
+        options = findViewById(R.id.numberOptions);
+        btnStart = findViewById(R.id.btnSubmitNumbers);
 
+        setupAudioManagerForMuteButtons(muteGif, soundGif);
+        btnUtils.setStyledButton(btnStart, this::onStartClicked);
 
-        if (Game.getInstance().isPlayCards()) {
-            gameTitle.setText("How many bullets do you want?");
-            originalNumberField.setFilters(new InputFilter[]{new InputFilter.LengthFilter(1)});
+        if (isRoulette) {
+            setupChambers();
         } else {
-            originalNumberField.setFilters(new InputFilter[]{new InputFilter.LengthFilter(9)});
+            setupNumbers();
         }
     }
 
-    private void setupButtonControls() {
-        Button btnSubmit = findViewById(R.id.btnSubmitNumbers);
-        Button btnRandom = findViewById(R.id.btnRandomNumber);
-
-        if (Game.getInstance().isPlayCards()) {
-            btnRandom.setVisibility(View.GONE);
-        } else {
-            btnRandom.setVisibility(View.VISIBLE);
-        }
-
-        // Set onClickListener for buttons
-        btnUtils.setButton(btnSubmit, this::onSubmitClicked);
-        btnUtils.setButton(btnRandom, this::onRandomClicked);
+    @Override
+    protected void onResume() {
+        super.onResume();
+        isStartingGame = false;
+        AudioManager.updateMuteButton(getMuteSoundState(), muteGif, soundGif);
     }
 
-    private void onSubmitClicked() {
-        if (isGenerating || isStartingGame) return;
+    //-----------------------------------------------------Setup---------------------------------------------------//
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            originalNumberField.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-        }
+    private void setupNumbers() {
+        options.setColumnCount(3);
+        addOption("Quick\n10", 10);
+        addOption("Normal\n100", 100);
+        addOption("Long\n5000", 5000);
 
-        String inputValue = originalNumberField.getText().toString();
-
-        if (inputValue.isEmpty()) {
-            StyleableToast.makeText(getApplicationContext(), "Please choose a number!", R.style.newToast).show();
-            return;
-        }
-
-        if (Game.getInstance().isPlayCards()) {
-            if (inputValue.length() > 1) {
-                StyleableToast.makeText(getApplicationContext(), "That's a lot of numbers, unfortunately too many :(", R.style.newToast).show();
-            }
-        } else {
-            if (inputValue.length() > 9) {
-                StyleableToast.makeText(getApplicationContext(), "That's a lot of numbers, unfortunately too many :(", R.style.newToast).show();
-            }
-        }
-
-
-        int inputNumber;
-        try {
-            inputNumber = Integer.parseInt(inputValue);
-        } catch (NumberFormatException e) {
-            StyleableToast.makeText(getApplicationContext(), "Invalid number!", R.style.newToast).show();
-            return;
-        }
-
-        if (inputNumber <= 0) {
-            StyleableToast.makeText(getApplicationContext(), "Please choose a number greater than zero!", R.style.newToast).show();
-            return;
-        }
-
-        startingNumber = inputNumber;
-        isGenerating = true;
-        YoYo.with(Techniques.RubberBand).duration(300).onEnd(animator -> {
-            // Animation has ended, start the MainActivity here
-            isGenerating = false;
-            startChosenGame();
-        }).playOn(originalNumberField);
-
-        originalNumberField.setFocusable(false);
-    }
-
-
-    private void onRandomClicked() {
-        if (isGenerating || isStartingGame) return;
-
-        Button btnRandom = findViewById(R.id.btnRandomNumber);
-        Button btnSubmit = findViewById(R.id.btnSubmitNumbers);
-        btnRandom.setEnabled(false);
-        btnSubmit.setEnabled(false);
-        originalNumberField.setFocusable(false);
-        isGenerating = true;
-
-        Random random = new Random();
-        int range = 5000;
-        int targetNumber = random.nextInt(range) + 1;
-
-        final int[] count = {0};
-        final long[] currentDelay = {30};
-        final int totalSteps = 13;
-
-        Handler handler = new Handler();
-        Runnable rouletteRunnable = new Runnable() {
+        numberField.addTextChangedListener(new TextWatcher() {
             @Override
-            public void run() {
-                if (count[0] < totalSteps) {
-                    int tempNumber = random.nextInt(range) + 1;
-                    originalNumberField.setText(String.valueOf(tempNumber));
-                    count[0]++;
-                    currentDelay[0] = (long) (currentDelay[0] * 1.2); // Slow down
-                    handler.postDelayed(this, currentDelay[0]);
-                } else {
-                    originalNumberField.setText(String.valueOf(targetNumber));
-                    startingNumber = targetNumber;
-
-                    YoYo.with(Techniques.Bounce).duration(600).onEnd(animator -> {
-                        isGenerating = false;
-                        btnRandom.setEnabled(true);
-                        btnSubmit.setEnabled(true);
-                        startChosenGame();
-                    }).playOn(originalNumberField);
-                }
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
             }
-        };
-        handler.post(rouletteRunnable);
-    }
 
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
 
-    public void resetStartingNumber() {
-        originalNumberField.setText(""); // Clear the input field
-        originalNumberField.setFocusableInTouchMode(true); // Enable editing of the field
-    }
+            @Override
+            public void afterTextChanged(Editable text) {
+                // Shrink long numbers so all nine digits fit
+                numberField.setTextSize(TypedValue.COMPLEX_UNIT_DIP, Math.min(60f, 300f / Math.max(1, text.length())));
+                chooseNumber(text.length() == 0 ? 0 : Integer.parseInt(text.toString()));
+            }
+        });
 
-
-    private void startChosenGame() {
-        isStartingGame = true; // Ignore taps until this screen is shown again
-        if (Game.getInstance().isPlayCards()) {
-            goToCardGame(startingNumber);
+        int lastNumber = GeneralSettingsLocalStore.fromContext(this).startingNumber();
+        if (lastNumber > 0) {
+            showNumber(lastNumber);
         } else {
-            gotoGame(startingNumber);
+            chooseNumber(0);
         }
     }
 
-    private void goToCardGame(int chamberNumberCount) {
-        savePreferences();
+    private void setupChambers() {
+        TextView title = findViewById(R.id.TextView_GameTitle);
+        title.setText("How many chambers?");
+        numberField.setVisibility(View.GONE);
+        gameLengthText.setVisibility(View.GONE);
 
-        // Create an Intent to start the main game activity
-        Intent intent = new Intent(this, MainActivityRoulette.class);
+        options.setColumnCount(4);
+        for (int chambers = MIN_CHAMBERS; chambers <= MAX_CHAMBERS; chambers++) {
+            addOption(String.valueOf(chambers), chambers);
+        }
 
-        // Pass the extras to the main game activity
-        intent.putExtra("chamberNumberCount", chamberNumberCount);
-        // Start the main game activity
-        startActivity(intent);
+        int lastCount = GeneralSettingsLocalStore.fromContext(this).chamberCount();
+        chooseNumber(lastCount >= MIN_CHAMBERS && lastCount <= MAX_CHAMBERS ? lastCount : 0);
     }
 
-    private void savePreferences() {
-        try {
-            int playerChamberCount = Integer.parseInt(originalNumberField.getText().toString());
-            GeneralSettingsLocalStore.fromContext(this).setChamberCount(playerChamberCount);
-        } catch (NumberFormatException e) {
-            // If empty or invalid, we don't save
+    private void addOption(String label, int number) {
+        Button option = (Button) getLayoutInflater().inflate(R.layout.number_choice_option, options, false);
+        option.setText(label);
+        option.setTag(number);
+
+        GridLayout.LayoutParams params = (GridLayout.LayoutParams) option.getLayoutParams();
+        params.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f); // Equal widths
+        btnUtils.setStyledButton(option, () -> onOptionClicked(number));
+        options.addView(option);
+    }
+
+    //-----------------------------------------------------Choosing---------------------------------------------------//
+
+    private void onOptionClicked(int number) {
+        if (isRoulette) {
+            chooseNumber(number);
+            return;
+        }
+        hideKeyboard();
+        showNumber(number);
+    }
+
+    private void showNumber(int number) {
+        numberField.setText(String.valueOf(number));
+        numberField.setSelection(numberField.length());
+    }
+
+    private void chooseNumber(int number) {
+        chosenNumber = number;
+        boolean isReady = number > 0;
+        btnStart.setActivated(isReady);
+        btnStart.setEnabled(isReady); // No sound or vibration while it is faint
+        gameLengthText.setText(isReady ? "About " + averageRolls(number) + " rolls" : "");
+
+        for (int i = 0; i < options.getChildCount(); i++) {
+            View option = options.getChildAt(i);
+            option.setActivated(option.getTag().equals(number));
         }
     }
 
+    // Every roll lands anywhere from 0 to the current number, so reaching 0 takes 1 + (1/1 + 1/2 + ... + 1/number)
+    // rolls on average. This is the usual shortcut for that sum.
+    static long averageRolls(int number) {
+        return Math.round(1 + Math.log(number) + 0.5772 + 0.5 / number);
+    }
+
+    private void hideKeyboard() {
+        numberField.clearFocus();
+        InputMethodManager keyboard = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        keyboard.hideSoftInputFromWindow(numberField.getWindowToken(), 0);
+    }
+
+    //-----------------------------------------------------Start Game---------------------------------------------------//
+
+    private void onStartClicked() {
+        if (isStartingGame) return;
+
+        isStartingGame = true; // Ignore taps until this screen is shown again
+        hideKeyboard();
+        GeneralSettingsLocalStore settings = GeneralSettingsLocalStore.fromContext(this);
+        if (isRoulette) {
+            settings.setChamberCount(chosenNumber);
+            startActivity(new Intent(this, MainActivityRoulette.class).putExtra("chamberNumberCount", chosenNumber));
+        } else {
+            settings.setStartingNumber(chosenNumber);
+            gotoGame(chosenNumber);
+        }
+    }
 }

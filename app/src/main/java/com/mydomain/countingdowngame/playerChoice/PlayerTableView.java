@@ -33,9 +33,11 @@ import java.util.List;
 
 /**
  * A round table where the selected players sit clockwise in turn order, starting from the top.
+ * It starts with two seats and grows as more players join.
  */
 public class PlayerTableView extends View {
-    private static final int MIN_SEATS = 6;
+    private static final int MIN_SEATS = 2;
+    private static final int FULL_SIZE_SEATS = 6; // The table stops growing here, then the seats shrink instead
     private static final int PHOTO_PIXELS = 256;
     private static final float FULL_CIRCLE = (float) (Math.PI * 2);
 
@@ -51,6 +53,8 @@ public class PlayerTableView extends View {
     private OnSeatClickListener seatClickListener;
     private ValueAnimator animator;
     private float progress = 1;
+    private float fromSeatCount = MIN_SEATS;
+    private float toSeatCount = MIN_SEATS;
 
     public interface OnSeatClickListener {
         void onSeatClick(Player player);
@@ -88,7 +92,10 @@ public class PlayerTableView extends View {
     public void setPlayers(List<Player> players) {
         List<Seat> oldSeats = seats;
         boolean changed = oldSeats.size() != players.size();
-        float step = FULL_CIRCLE / Math.max(players.size(), MIN_SEATS);
+        int seatCount = Math.max(players.size(), MIN_SEATS);
+        float step = FULL_CIRCLE / seatCount;
+        fromSeatCount = currentSeatCount();
+        toSeatCount = seatCount;
 
         List<Seat> newSeats = new ArrayList<>();
         for (int i = 0; i < players.size(); i++) {
@@ -147,15 +154,25 @@ public class PlayerTableView extends View {
         return Math.min(getWidth(), getHeight()) * 0.98f;
     }
 
-    // Seats shrink once there are too many to fit around the table
+    // Part way between two sizes while the table is growing or shrinking
+    private float currentSeatCount() {
+        return fromSeatCount + (toSeatCount - fromSeatCount) * progress;
+    }
+
+    // 0 for the smallest table, 1 for the full size
+    private float getGrowth() {
+        return Math.min(1, (currentSeatCount() - MIN_SEATS) / (FULL_SIZE_SEATS - MIN_SEATS));
+    }
+
+    // Seats are biggest at a small table, and shrink further once there are too many to fit around a full one
     private float getSeatSize() {
         float half = getSpace() / 2f;
-        float gap = 0.9f * (float) Math.sin(Math.PI / Math.max(seats.size(), MIN_SEATS));
-        return Math.min(half * 0.5f, 2 * half * gap / (1 + gap));
+        float gap = 0.9f * (float) Math.sin(Math.PI / currentSeatCount());
+        return Math.min(half * (0.62f - 0.12f * getGrowth()), 2 * half * gap / (1 + gap));
     }
 
     private float getTableRadius() {
-        return (getSpace() - getSeatSize()) / 2f;
+        return (getSpace() - getSeatSize()) / 2f * (0.65f + 0.35f * getGrowth());
     }
 
     private float getSeatX(float angle) {
