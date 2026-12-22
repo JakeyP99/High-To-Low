@@ -39,7 +39,7 @@ After finishing a change, always run `./gradlew showGallery` to put it on Jake's
 - Wildcards (`WildCardPopup`) flip in face up, with no tap to turn them over. They end on the reason, a glass per drink (`DrinkGlassesView`:
   fills when giving, tips and empties when drinking) and big words ("Give 1").
   Quiz: game show tiles A to D, a drum roll, then the answer. No countdown on questions. Truth: shown straight away, no "hold to peek".
-  Task: just the task and Done, no timer. No "chicken out" button on tasks or truths.
+  Task: just the task and Done, no timer. Done and Never close the card straight away: no stamps ("DONE", "INNOCENT") on cards. No "chicken out" button on tasks or truths.
 - Survivor's ability slices the number in two (`NumberSliceView`), the halves drop, then the halved number lands.
 - Double or Nothing asks "Activate?" Yes or No first, then is a coin toss (`DoubleOrNothing`): 0 on one side, the doubled drinks on the other. It teeters on its edge first. No third "keep my drinks" button on the coin screen.
 - Confetti is drawn in code: `PopupFrame.throwConfetti(view)`. Don't use `confetti.gif`, it looks blurry.
@@ -47,6 +47,8 @@ After finishing a change, always run `./gradlew showGallery` to put it on Jake's
 ## Game rules decided (don't "fix" these)
 
 - Lower numbers give higher odds of winning a class in Class Hunt and Crazy. This is intended.
+- Witch memory potion: one quick round so others aren't kept waiting. Seven ingredients are shown once, then repeated; the first
+  mistake ends it. 0-1 right: drink 2, 2-4: give 1, 5-6: give 3, all 7: immune to 0 once. The cauldron just fills up, with no labels beside it.
 - The minimum drink number is 1.
 - Split the Pain rounding down on odd numbers is fine.
 - When the number reaches 0 the game is over, so a Gambler bet result isn't shown.

@@ -5,4 +5,8 @@
     <dimen name="player_photo_top">10dp</dimen>
     <!-- Least room between the photo and the roll button, where the turn text sits centred -->
     <dimen name="turn_text_space">64dp</dimen>
+    <!-- Witch's memory potion: smaller on short phones so the Start button fits -->
+    <dimen name="witch_cauldron_height">96dp</dimen>
+    <dimen name="witch_tile_width">88dp</dimen>
+    <dimen name="witch_tile_height">76dp</dimen>
 </resources>

@@ -2,7 +2,6 @@ package com.mydomain.countingdowngame.mainActivity.wildCards;
 
 import android.app.AlertDialog;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.animation.OvershootInterpolator;
 import android.widget.TextView;
 
@@ -13,7 +12,6 @@ import com.mydomain.countingdowngame.wildCards.WildCardProperties;
 
 /** A wildcard, which ends on a big result. Quiz, task and truth each fill in the front. */
 abstract class WildCardPopup {
-    private static final int STAMP_TIME = 900;
 
     final MainActivityGame activity;
     final WildCardProperties card;
@@ -89,24 +87,5 @@ abstract class WildCardPopup {
         DrinkGlassesView glasses = find(R.id.resultGlasses);
         show(glasses, true);
         glasses.pour(drinks, isGiven);
-    }
-
-    /** Slams a word onto the card, then carries on. */
-    void stampAndFinish(String word) {
-        disable(find(R.id.wildcardFront));
-        TextView stamp = find(R.id.wildcardStamp);
-        stamp.setText(word);
-        stamp.setVisibility(View.VISIBLE);
-        stamp.setAlpha(0);
-        stamp.setScaleX(2.6f);
-        stamp.setScaleY(2.6f);
-        stamp.animate().alpha(1).scaleX(1).scaleY(1).setDuration(260).setInterpolator(new OvershootInterpolator(1.5f));
-        later(STAMP_TIME, () -> finish(false));
-    }
-
-    private static void disable(View view) {
-        view.setEnabled(false);
-        if (!(view instanceof ViewGroup)) return;
-        for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) disable(((ViewGroup) view).getChildAt(i));
     }
 }

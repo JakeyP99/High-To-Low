@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="player_photo_top">36dp</dimen>
+    <dimen name="witch_cauldron_height">120dp</dimen>
+    <dimen name="witch_tile_width">100dp</dimen>
+    <dimen name="witch_tile_height">92dp</dimen>
 </resources>

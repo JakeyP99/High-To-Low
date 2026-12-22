@@ -52,7 +52,7 @@ import java.util.stream.Collectors;
 public class ActiveAbilities extends ButtonUtilsActivity {
     static Game game = Game.getInstance();
     private static MainActivityGame activity;
-    private static boolean startMiniGame = false;
+    static boolean startMiniGame = false;
 
     public static void setActivity(MainActivityGame activityInstance) {
         activity = activityInstance;
@@ -393,10 +393,6 @@ public class ActiveAbilities extends ButtonUtilsActivity {
         }
     }
 
-    private static void flashButton(View view) {
-        view.animate().alpha(1.0f).setDuration(200).withEndAction(() -> view.animate().alpha(0.4f).setDuration(200).start()).start();
-    }
-
     //-----------------------------------------------------Witch---------------------------------------------------//
 
     public static void handleWitchClass(Player currentPlayer) {
@@ -622,149 +618,7 @@ public class ActiveAbilities extends ButtonUtilsActivity {
 
     private static void handleWitchMemoryGame(Player currentPlayer) {
         markAbilityUsed(WITCH, currentPlayer);
-        View dialogView = createMemoryDialog();
-        TextView statusTv = dialogView.findViewById(R.id.memory_status);
-        TextView timerTv = dialogView.findViewById(R.id.memory_timer);
-        View[] buttons = getMemoryButtons(dialogView);
-        AlertDialog dialog = showMemoryDialog(dialogView);
-        List<Integer> sequence = generateInitialSequence();
-        List<Integer> playerSequence = new ArrayList<>();
-        int[] score = {0};
-        boolean[] isPlayerTurn = {false};
-
-        Button btnStart = dialogView.findViewById(R.id.btn_start);
-
-        activity.btnUtils.setButton(btnStart, () -> {
-            btnStart.setVisibility(GONE);
-            startMiniGame = true;
-            CountDownTimer timer = startMemoryTimer(dialog, timerTv, currentPlayer, score);
-            setupMemoryButtons(buttons, sequence, playerSequence, score, isPlayerTurn, statusTv, dialog, currentPlayer, timer);
-            startNextRound(sequence, playerSequence, buttons, statusTv, isPlayerTurn);
-            timer.start();
-        });
-    }
-
-    private static View createMemoryDialog() {
-        LayoutInflater inflater = activity.getLayoutInflater();
-        return inflater.inflate(R.layout.game_witch_potion_memory, null);
-    }
-
-    private static AlertDialog showMemoryDialog(View view) {
-        AlertDialog dialog = new AlertDialog.Builder(activity, R.style.GamePopupTheme).setView(view).setCancelable(false).create();
-        dialog.show();
-        return dialog;
-    }
-
-    private static View[] getMemoryButtons(View view) {
-        return new View[]{view.findViewById(R.id.btn_red), view.findViewById(R.id.btn_blue), view.findViewById(R.id.btn_green), view.findViewById(R.id.btn_yellow)};
-    }
-
-    private static List<Integer> generateInitialSequence() {
-        List<Integer> sequence = new ArrayList<>();
-        Random random = new Random();
-        for (int i = 0; i < 3; i++) {
-            sequence.add(random.nextInt(4));
-        }
-        return sequence;
-    }
-
-    private static CountDownTimer startMemoryTimer(AlertDialog dialog, TextView timerTv, Player currentPlayer, int[] score) {
-        return new CountDownTimer(300000, 1000) {
-            @Override
-            public void onTick(long millis) {
-                timerTv.setText("Score: " + score[0]);
-            }
-
-            @Override
-            public void onFinish() {
-                dialog.dismiss();
-                processMemoryResult(currentPlayer, score[0]);
-            }
-
-        };
-    }
-
-    private static void processMemoryResult(Player currentPlayer, int score) {
-        String description;
-        if (score < 2) {
-            description = "Failed! The potion turned into sludge (Score: " + score + ").\n\n" + currentPlayer.getName() + " take 2 drinks!";
-            currentPlayer.incrementDrinksTakenByWitch(2);
-        } else if (score <= 4) {
-            description = "Weak Potion (Score: " + score + ")!\n\n" + currentPlayer.getName() + " hand out 1 drink.";
-            currentPlayer.incrementDrinksHandedOutByWitch(1);
-        } else if (score <= 6) {
-            description = "Strong Potion (Score: " + score + ")!\n\n" + currentPlayer.getName() + " hand out 3 drinks!";
-            currentPlayer.incrementDrinksHandedOutByWitch(3);
-        } else {
-            description = "GODLIKE BREW! (Score: " + score + ")!\n\n" + currentPlayer.getName() + " is immune to landing on 0 once!";
-            PowerUps.gainImmunity(currentPlayer);
-        }
-        activity.mainActivityDialog.showDialog("Witch's Active!", description, R.layout.game_main_dialog, R.id.class_textview, R.id.description_textview, null);
-    }
-
-    private static void setupMemoryButtons(View[] buttons, List<Integer> sequence, List<Integer> playerSequence, int[] score, boolean[] playerTurn, TextView status, AlertDialog dialog, Player player, CountDownTimer timer) {
-
-        for (int i = 0; i < buttons.length; i++) {
-            int index = i;
-            buttons[i].setOnClickListener(v -> {
-                if (!playerTurn[0]) return;
-                flashButton(buttons[index]);
-                playerSequence.add(index);
-
-                if (playerSequence.size() > sequence.size()) return;
-
-                boolean correct = sequence.get(playerSequence.size() - 1).equals(index);
-
-                if (!correct) {
-                    timer.cancel(); // Otherwise onFinish applies the result a second time
-                    dialog.dismiss();
-                    processMemoryResult(player, score[0]);
-                    return;
-                }
-
-                if (playerSequence.size() == sequence.size()) {
-                    playerTurn[0] = false; // Prevent further clicks until next round starts
-                    score[0]++;
-                    new Handler(android.os.Looper.getMainLooper()).postDelayed(() -> startNextRound(sequence, playerSequence, buttons, status, playerTurn), 500);
-                }
-
-            });
-        }
-    }
-
-    private static void startNextRound(List<Integer> sequence, List<Integer> playerSequence, View[] buttons, TextView status, boolean[] playerTurn) {
-        playerTurn[0] = false;
-        playerSequence.clear();
-
-        int newLength = sequence.size() + 1;
-        sequence.clear();
-        Random random = new Random();
-        for (int i = 0; i < newLength; i++) {
-            sequence.add(random.nextInt(4));
-        }
-
-        status.setText("Watch carefully!");
-        playSequence(sequence, buttons, status, playerTurn);
-    }
-
-    private static void playSequence(List<Integer> sequence, View[] buttons, TextView status, boolean[] playerTurn) {
-        Handler handler = new Handler(android.os.Looper.getMainLooper());
-        handler.postDelayed(new Runnable() {
-            int step = 0;
-
-            @Override
-            public void run() {
-                if (step < sequence.size()) {
-                    flashButton(buttons[sequence.get(step)]);
-                    step++;
-                    handler.postDelayed(this, 600);
-
-                } else {
-                    status.setText("Your turn! Repeat it!");
-                    playerTurn[0] = true;
-                }
-            }
-        }, 1000);
+        new WitchMemoryGame(activity, currentPlayer).show();
     }
 
     //-----------------------------------------------------Gambler---------------------------------------------------//

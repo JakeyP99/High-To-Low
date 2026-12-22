@@ -88,17 +88,5 @@
                 android:layout_marginTop="10dp"
                 android:visibility="gone" />
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/wildcardStamp"
-            style="@style/PopupText"
-            android:layout_width="wrap_content"
-            android:layout_gravity="center"
-            android:background="@drawable/wildcard_stamp"
-            android:paddingHorizontal="20dp"
-            android:paddingVertical="4dp"
-            android:rotation="-12"
-            android:textSize="40sp"
-            android:visibility="invisible" />
     </FrameLayout>
 </com.mydomain.countingdowngame.utils.PopupFrame>
